@@ -10,10 +10,9 @@ export interface ChatMessage {
   source?: ReplySource;
 }
 
-const EXPERT_URL = 'https://python-chilibot.onrender.com';
+const EXPERT_URL = 'https://plant-ai-chatbot-server.onrender.com';
 const FIRST_BYTE_TIMEOUT_MS = 60000;
 
-let plantRouteUnavailable = false;
 let streamingUnavailable = false;
 
 function isBackendErrorPayload(answer: string): boolean {
@@ -115,19 +114,10 @@ export async function pingServerHealth(): Promise<boolean> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 45000);
   try {
-    const endpoint = plantRouteUnavailable ? '/health' : '/plant/health';
-    const res = await fetch(`${EXPERT_URL}${endpoint}`, {
+    const res = await fetch(`${EXPERT_URL}/health`, {
       method: 'GET',
       signal: controller.signal,
     });
-    if (res.status === 404 && !plantRouteUnavailable) {
-      plantRouteUnavailable = true;
-      const fallbackRes = await fetch(`${EXPERT_URL}/health`, {
-        method: 'GET',
-        signal: controller.signal,
-      });
-      return fallbackRes.ok;
-    }
     return res.ok;
   } catch {
     return false;
@@ -283,21 +273,6 @@ export async function askPlantExpert(
   };
 
   try {
-    if (!plantRouteUnavailable) {
-      try {
-        const ragStream = await askStreaming('/plant/ask/stream', message, history, tracked);
-        if (ragStream && ragStream.trim()) {
-          return { answer: ragStream, source: 'render' };
-        }
-        if (ragStream === null) {
-          plantRouteUnavailable = true;
-        }
-      } catch (error) {
-        if (!(error instanceof TypeError) || partial) throw error;
-        plantRouteUnavailable = true;
-      }
-    }
-
     if (!streamingUnavailable) {
       try {
         const streamed = await askStreaming('/ask/stream', message, history, tracked);
@@ -313,8 +288,7 @@ export async function askPlantExpert(
       }
     }
 
-    const classicEndpoint = plantRouteUnavailable ? '/ask' : '/plant/ask';
-    const classic = await askClassic(classicEndpoint, message, history, options.signal);
+    const classic = await askClassic('/ask', message, history, options.signal);
     if (classic) {
       options.onToken(classic);
       return { answer: classic, source: 'render' };

@@ -44,10 +44,10 @@ const FEATURED_STARTER = {
 
 const SECONDARY_STARTERS = [
   {
-    title: 'DOA vegetable & chili guides',
+    title: 'Jabatan Pertanian vegetable guides',
     summary: 'Check varieties, fertilizer schedules, EC, and pH for chili, tomato, cucumber, and more.',
     prompt:
-      'What are the recommended fertilizer, EC, and pH guidelines for chili and tomato according to the DOA Pakej Teknologi guides?',
+      'What are the recommended fertilizer, EC, and pH guidelines for chili and tomato according to the Jabatan Pertanian Malaysia Pakej Teknologi Sayur-Sayuran guides?',
   },
   {
     title: 'Treat aphids, thrips & mites',
@@ -77,8 +77,8 @@ const TOPIC_DRAFTS = [
     draft: 'Help me check my watering, EC, and pH routine for: ',
   },
   {
-    label: 'Panduan sayur & cili DOA',
-    draft: 'Saya ingin semak panduan DOA (baja, jarak tanaman, atau perosak) untuk tanaman: ',
+    label: 'Panduan sayur-sayuran (Jabatan Pertanian)',
+    draft: 'Saya ingin semak panduan Jabatan Pertanian Malaysia (baja, jarak tanaman, atau perosak) untuk tanaman: ',
   },
 ];
 
@@ -413,9 +413,9 @@ export function App() {
   const sidebarVisible = isDesktop ? desktopSidebarOpen : mobileDrawerOpen;
   const statusLabel =
     serverStatus === 'online'
-      ? 'DOA AI server ready'
+      ? 'Jabatan Pertanian AI ready'
       : serverStatus === 'checking'
-        ? 'Connecting to DOA server'
+        ? 'Connecting to Jabatan Pertanian AI'
         : 'Offline plant guide active';
 
   return (
@@ -596,7 +596,7 @@ export function App() {
 
             <div className="topbar-identity">
               <h1 className="topbar-title">AI-Man</h1>
-              <span className="topbar-scope">DOA Crop RAG &amp; Plant Agronomy</span>
+              <span className="topbar-scope">Jabatan Pertanian Malaysia • Sayur-Sayuran</span>
             </div>
           </div>
 
@@ -629,8 +629,8 @@ export function App() {
                 </h2>
                 <p className="welcome-lead">
                   Describe leaf symptoms, insect damage, or watering schedules, or
-                  look up DOA chili fertigation EC and pH targets in English or
-                  Bahasa Melayu.
+                  look up Jabatan Pertanian Malaysia Pakej Teknologi Sayur-Sayuran
+                  guides in English or Bahasa Melayu.
                 </p>
               </div>
 
@@ -699,7 +699,7 @@ export function App() {
                         {msg.source && (
                           <span className="bot-source-label">
                             {msg.source === 'render'
-                              ? 'DOA Crop RAG + Gemini'
+                              ? 'Jabatan Pertanian Malaysia + Gemini'
                               : 'Offline Plant Guide'}
                           </span>
                         )}
@@ -861,9 +861,9 @@ export function App() {
               </p>
             ) : (
               <p id="composer-disclaimer" className="composer-disclaimer">
-                AI-Man retrieves from DOA Malaysia vegetable and chili guides
-                plus general agronomy practice. Verify chemical doses on product
-                labels before spraying.
+                AI-Man retrieves from Jabatan Pertanian Malaysia Pakej Teknologi
+                Sayur-Sayuran guides. Verify chemical doses on product labels
+                before spraying.
               </p>
             )}
           </div>

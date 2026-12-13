@@ -1,3 +1,15 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+[[edge_functions]]
+  path = "/api/ask/stream"
+  function = "ask-stream"
+
+[[edge_functions]]
+  path = "/api/ask"
+  function = "ask"
+
+[[edge_functions]]
+  path = "/api/health"
+  function = "health"

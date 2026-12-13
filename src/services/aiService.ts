@@ -10,10 +10,12 @@ export interface ChatMessage {
   source?: ReplySource;
 }
 
-const EXPERT_URL = 'https://plant-ai-chatbot-server.onrender.com';
-const FIRST_BYTE_TIMEOUT_MS = 60000;
+const RENDER_BACKUP_URL = 'https://plant-ai-chatbot-server.onrender.com';
+const EDGE_TIMEOUT_MS = 22000;
+const RENDER_TIMEOUT_MS = 60000;
 
-let streamingUnavailable = false;
+let edgeUnavailable = false;
+let renderStreamingUnavailable = false;
 
 function isBackendErrorPayload(answer: string): boolean {
   const lower = answer.toLowerCase();
@@ -51,8 +53,8 @@ export function buildLocalFallbackReply(
     )
   ) {
     return isMs
-      ? 'Hai! Saya AI-Man, pembantu penjagaan tanaman anda. Tanya tentang simptom daun, jadual baja AB, kawalan perosak, atau panduan fertigasi cili DOA.'
-      : "Hi! I'm AI-Man, your plant and crop assistant. Ask me about leaf symptoms, nutrient EC and pH, pest control, or DOA chili fertigation schedules.";
+      ? 'Hai! Saya AI-Man, pembantu agronomi anda. Tanya tentang panduan sayur-sayuran Jabatan Pertanian Malaysia, simptom daun, jadual baja, atau kawalan perosak.'
+      : "Hi! I'm AI-Man, your agronomy assistant. Ask me about Jabatan Pertanian Malaysia vegetable guides, leaf symptoms, fertilizer schedules, or pest control.";
   }
 
   if (
@@ -97,24 +99,43 @@ export function buildLocalFallbackReply(
     return isMs
       ? 'Panduan asas siraman, EC, dan pH tanaman:\n\n' +
           '- Pastikan lubang saliran pasu atau polibeg tidak tersumbat supaya air tidak bertakung di zon akar.\n' +
-          '- Untuk fertigasi cili DOA, sasarkan pH larutan sekitar 5.5 hingga 6.5 dan laraskan EC mengikut umur pokok (sekitar 1.2 hingga 1.5 mS/cm pada peringkat awal vegetatif, meningkat ke 2.0 hingga 2.5 mS/cm semasa berbuah).\n' +
+          '- Untuk fertigasi cili Jabatan Pertanian Malaysia, sasarkan pH larutan sekitar 5.5 hingga 6.5 dan laraskan EC mengikut umur pokok (sekitar 1.2 hingga 1.5 mS/cm pada peringkat awal vegetatif, meningkat ke 2.0 hingga 2.5 mS/cm semasa berbuah).\n' +
           '- Siram pada waktu pagi sebelum cuaca panas terik.'
       : 'Core watering, EC, and pH checks:\n\n' +
           '- Keep pot or polybag drainage clear so roots have oxygen between watering cycles.\n' +
-          '- For DOA chili fertigation, hold nutrient solution pH between 5.5 and 6.5, stepping EC from roughly 1.2 to 1.5 mS/cm in early vegetative growth up to 2.0 to 2.5 mS/cm during fruiting.\n' +
+          '- For Jabatan Pertanian Malaysia chili fertigation, hold nutrient solution pH between 5.5 and 6.5, stepping EC from roughly 1.2 to 1.5 mS/cm in early vegetative growth up to 2.0 to 2.5 mS/cm during fruiting.\n' +
           '- Water early in the morning and check the top inch of media before adding extra water.';
   }
 
   return isMs
     ? 'Pelayan AI utama tidak dapat dihubungi buat masa ini. Kongsikan jenis tanaman, keadaan daun atau batang, serta jadual siraman anda, kemudian tekan Cuba Semula sebentar lagi.'
-    : 'The live AI server could not be reached right now. Share your plant type, leaf or stem symptoms, and watering schedule, then click Retry in a moment to query the live DOA guide.';
+    : 'The live AI server could not be reached right now. Share your plant type, leaf or stem symptoms, and watering schedule, then click Retry in a moment.';
 }
 
 export async function pingServerHealth(): Promise<boolean> {
+  if (!edgeUnavailable) {
+    try {
+      const edgeRes = await fetch('/api/health', { method: 'GET' });
+      const contentType = edgeRes.headers.get('content-type') ?? '';
+      if (edgeRes.ok && contentType.includes('application/json')) {
+        const data = (await edgeRes.json()) as { status?: string; configured?: boolean };
+        if (data?.status === 'ok' && data?.configured !== false) {
+          return true;
+        }
+      }
+      // Vite local dev returns text/html for /api/health; unconfigured Netlify returns 503.
+      if (!contentType.includes('application/json') || edgeRes.status === 404 || edgeRes.status === 503) {
+        edgeUnavailable = true;
+      }
+    } catch {
+      edgeUnavailable = true;
+    }
+  }
+
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 45000);
   try {
-    const res = await fetch(`${EXPERT_URL}/health`, {
+    const res = await fetch(`${RENDER_BACKUP_URL}/health`, {
       method: 'GET',
       signal: controller.signal,
     });
@@ -126,7 +147,6 @@ export async function pingServerHealth(): Promise<boolean> {
   }
 }
 
-// Wakes sleeping Render free-tier instances on page load and keeps them warm while visible.
 export function warmUpServer(
   onStatusChange?: (status: ServerStatus) => void
 ): () => void {
@@ -168,23 +188,24 @@ function buildBody(message: string, history: ChatMessage[]) {
   });
 }
 
-function withTimeout(signal?: AbortSignal) {
+function withTimeout(timeoutMs: number, signal?: AbortSignal) {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), FIRST_BYTE_TIMEOUT_MS);
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   signal?.addEventListener('abort', () => controller.abort());
   return { signal: controller.signal, clear: () => window.clearTimeout(timer) };
 }
 
-async function askStreaming(
-  endpoint: string,
+async function askStreamingUrl(
+  url: string,
+  timeoutMs: number,
   message: string,
   history: ChatMessage[],
   { onToken, signal }: AskOptions
 ): Promise<string | null> {
-  const timeout = withTimeout(signal);
+  const timeout = withTimeout(timeoutMs, signal);
   let response: Response;
   try {
-    response = await fetch(`${EXPERT_URL}${endpoint}`, {
+    response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: buildBody(message, history),
@@ -194,7 +215,15 @@ async function askStreaming(
     timeout.clear();
   }
 
-  if (response.status === 404 || response.status === 405) return null;
+  const contentType = response.headers.get('content-type') ?? '';
+  if (
+    response.status === 404 ||
+    response.status === 405 ||
+    response.status === 503 ||
+    !contentType.includes('text/event-stream')
+  ) {
+    return null;
+  }
   if (!response.ok || !response.body) {
     throw new Error(`Server error ${response.status}`);
   }
@@ -235,21 +264,23 @@ async function askStreaming(
   return full;
 }
 
-async function askClassic(
-  endpoint: string,
+async function askClassicUrl(
+  url: string,
+  timeoutMs: number,
   message: string,
   history: ChatMessage[],
   signal?: AbortSignal
 ): Promise<string | null> {
-  const timeout = withTimeout(signal);
+  const timeout = withTimeout(timeoutMs, signal);
   try {
-    const response = await fetch(`${EXPERT_URL}${endpoint}`, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: buildBody(message, history),
       signal: timeout.signal,
     });
-    if (!response.ok) return null;
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!response.ok || !contentType.includes('application/json')) return null;
     const data = await response.json();
     const answer = typeof data?.answer === 'string' ? data.answer.trim() : '';
     return answer && !isBackendErrorPayload(answer) ? answer : null;
@@ -273,22 +304,66 @@ export async function askPlantExpert(
   };
 
   try {
-    if (!streamingUnavailable) {
+    // 1. Same-origin Netlify Edge Function (zero cold start, no CORS preflight).
+    if (!edgeUnavailable) {
       try {
-        const streamed = await askStreaming('/ask/stream', message, history, tracked);
+        const edgeStreamed = await askStreamingUrl(
+          '/api/ask/stream',
+          EDGE_TIMEOUT_MS,
+          message,
+          history,
+          tracked
+        );
+        if (edgeStreamed && edgeStreamed.trim()) {
+          return { answer: edgeStreamed, source: 'render' };
+        }
+        const edgeClassic = await askClassicUrl(
+          '/api/ask',
+          EDGE_TIMEOUT_MS,
+          message,
+          history,
+          options.signal
+        );
+        if (edgeClassic) {
+          options.onToken(edgeClassic);
+          return { answer: edgeClassic, source: 'render' };
+        }
+        edgeUnavailable = true;
+      } catch (edgeErr) {
+        if (options.signal?.aborted) throw edgeErr;
+        if (partial.trim()) return { answer: partial, source: 'render' };
+        edgeUnavailable = true;
+      }
+    }
+
+    // 2. Backup Render Python RAG server (used during local `npm run dev` or if Edge key is unset).
+    if (!renderStreamingUnavailable) {
+      try {
+        const streamed = await askStreamingUrl(
+          `${RENDER_BACKUP_URL}/ask/stream`,
+          RENDER_TIMEOUT_MS,
+          message,
+          history,
+          tracked
+        );
         if (streamed && streamed.trim()) {
           return { answer: streamed, source: 'render' };
         }
         if (streamed !== null) throw new Error('Empty answer');
-        streamingUnavailable = true;
+        renderStreamingUnavailable = true;
       } catch (error) {
-        // Missing CORS preflight on older deployments surfaces as a browser TypeError before any chunk arrives.
         if (!(error instanceof TypeError) || partial) throw error;
-        streamingUnavailable = true;
+        renderStreamingUnavailable = true;
       }
     }
 
-    const classic = await askClassic('/ask', message, history, options.signal);
+    const classic = await askClassicUrl(
+      `${RENDER_BACKUP_URL}/ask`,
+      RENDER_TIMEOUT_MS,
+      message,
+      history,
+      options.signal
+    );
     if (classic) {
       options.onToken(classic);
       return { answer: classic, source: 'render' };

@@ -718,24 +718,25 @@ export function App() {
                             <span />
                           </span>
                           <span className="loading-label">
-                            Reading DOA guides and writing reply...
+                            Searching Jabatan Pertanian guides and writing reply...
                           </span>
                         </div>
                       )}
 
                       {isStreaming && !msg.text && isSlow && (
                         <p className="cold-start-note" role="status">
-                          Waking up the Render AI server. The first reply after an
-                          idle period can take up to a minute; follow-up replies
-                          are immediate.
+                          Searching across all 16 Jabatan Pertanian Malaysia
+                          Sayur-Sayuran guides. Your answer will stream in a
+                          moment.
                         </p>
                       )}
 
                       {!isStreaming && msg.source === 'fallback' && (
                         <div className="offline-banner" role="status">
                           <p>
-                            The live DOA AI server could not be reached, so this
-                            answer uses the built-in offline plant guide.
+                            The live Jabatan Pertanian AI service could not be
+                            reached, so this answer uses the built-in offline
+                            plant guide.
                           </p>
                           <button
                             type="button"

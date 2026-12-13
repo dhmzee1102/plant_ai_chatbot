@@ -1,4 +1,4 @@
-import type { FeaturedCropId } from './components/IntroGraphics';
+import type { CropIconId } from './components/IntroGraphics';
 
 export type LangMode = 'en' | 'ms';
 
@@ -15,14 +15,8 @@ export interface TopicDraft {
 }
 
 export interface CoveredCrop {
+  iconId: CropIconId;
   name: string;
-  draft: string;
-}
-
-export interface IntroFeaturedCrop {
-  id: FeaturedCropId;
-  name: string;
-  cue: string;
   draft: string;
 }
 
@@ -108,9 +102,11 @@ export interface UiCopy {
   introAiLabel: string;
   introAiText: string;
   introCropsCardTitle: string;
+  introCropsCardHint: string;
+  introCropNavAria: string;
   introQuickPrompts: { label: string; prompt: string }[];
   introCta: string;
-  introHeroAlt: string;
+  introFooterNote: string;
 }
 
 export const UI_COPY: Record<LangMode, UiCopy> = {
@@ -173,18 +169,18 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     ],
     coveredCropsLabel: 'Covered vegetables (click to ask):',
     coveredCrops: [
-      { name: 'Chili', draft: 'From the Jabatan Pertanian Malaysia chili guide, tell me about: ' },
-      { name: 'Tomato', draft: 'From the Jabatan Pertanian Malaysia tomato guide, tell me about: ' },
-      { name: 'Cucumber', draft: 'From the Jabatan Pertanian Malaysia cucumber guide, tell me about: ' },
-      { name: 'Japanese Cucumber', draft: 'From the Jabatan Pertanian Malaysia hydroponic Japanese cucumber guide, tell me about: ' },
-      { name: 'Okra (Bendi)', draft: 'From the Jabatan Pertanian Malaysia okra (bendi) guide, tell me about: ' },
-      { name: 'Long Bean', draft: 'From the Jabatan Pertanian Malaysia long bean (kacang panjang) guide, tell me about: ' },
-      { name: 'French Bean', draft: 'From the Jabatan Pertanian Malaysia French bean (kacang buncis) guide, tell me about: ' },
-      { name: 'Kangkung', draft: 'From the Jabatan Pertanian Malaysia kangkung guide, tell me about: ' },
-      { name: 'Cabbage', draft: 'From the Jabatan Pertanian Malaysia cabbage (kubis) guide, tell me about: ' },
-      { name: 'Mustard (Sawi)', draft: 'From the Jabatan Pertanian Malaysia mustard greens (sawi) guide, tell me about: ' },
-      { name: 'Pumpkin', draft: 'From the Jabatan Pertanian Malaysia pumpkin (labu manis) guide, tell me about: ' },
-      { name: 'Angled Luffa', draft: 'From the Jabatan Pertanian Malaysia angled luffa (petola segi) guide, tell me about: ' },
+      { iconId: 'chili', name: 'Chili', draft: 'From the Jabatan Pertanian Malaysia chili guide, tell me about: ' },
+      { iconId: 'tomato', name: 'Tomato', draft: 'From the Jabatan Pertanian Malaysia tomato guide, tell me about: ' },
+      { iconId: 'cucumber', name: 'Cucumber', draft: 'From the Jabatan Pertanian Malaysia cucumber guide, tell me about: ' },
+      { iconId: 'japanese_cucumber', name: 'Japanese Cucumber', draft: 'From the Jabatan Pertanian Malaysia hydroponic Japanese cucumber guide, tell me about: ' },
+      { iconId: 'okra', name: 'Okra (Bendi)', draft: 'From the Jabatan Pertanian Malaysia okra (bendi) guide, tell me about: ' },
+      { iconId: 'long_bean', name: 'Long Bean', draft: 'From the Jabatan Pertanian Malaysia long bean (kacang panjang) guide, tell me about: ' },
+      { iconId: 'french_bean', name: 'French Bean', draft: 'From the Jabatan Pertanian Malaysia French bean (kacang buncis) guide, tell me about: ' },
+      { iconId: 'kangkung', name: 'Kangkung', draft: 'From the Jabatan Pertanian Malaysia kangkung guide, tell me about: ' },
+      { iconId: 'cabbage', name: 'Cabbage', draft: 'From the Jabatan Pertanian Malaysia cabbage (kubis) guide, tell me about: ' },
+      { iconId: 'sawi', name: 'Mustard (Sawi)', draft: 'From the Jabatan Pertanian Malaysia mustard greens (sawi) guide, tell me about: ' },
+      { iconId: 'pumpkin', name: 'Pumpkin', draft: 'From the Jabatan Pertanian Malaysia pumpkin (labu manis) guide, tell me about: ' },
+      { iconId: 'luffa', name: 'Angled Luffa', draft: 'From the Jabatan Pertanian Malaysia angled luffa (petola segi) guide, tell me about: ' },
     ],
     topicDrafts: [
       {
@@ -249,21 +245,23 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     feedbackError: 'Could not send feedback right now. Please try again.',
     feedbackEmptyError: 'Please enter a comment before submitting.',
     feedbackCloseAria: 'Close feedback form',
-    introOverline: 'Your Bilingual Agronomy Assistant',
+    introOverline: 'Jabatan Pertanian Malaysia • Official Vegetable Technology Guides',
     introTitle: 'AI-Man: Agri Chatbot',
     introSubtitle:
-      'Smart agricultural advice for Malaysian vegetable farming and home growing, available in English and Bahasa Melayu.',
-    introGuidesLabel: 'Jabatan Pertanian Malaysia',
+      'Your bilingual agronomy assistant for Malaysian vegetable farming and home growing. Ask about planting, NPK fertilizer, soil pH, or pest control in English or Bahasa Melayu.',
+    introGuidesLabel: 'Official Jabatan Pertanian Guides',
     introGuidesText:
-      'Based on official Pakej Teknologi Sayur-Sayuran guidelines.',
+      'Grounded on 16 official Pakej Teknologi Sayur-Sayuran manuals covering land preparation, fertigation, nutrient schedules, and pest control.',
     introPortalLinkLabel: 'Official Guides',
-    introAiLabel: 'Gemini File Search AI',
+    introAiLabel: 'Google Gemini + File Search RAG',
     introAiText:
-      'Verified agricultural file-search retrieval. Grounded data, no guesswork.',
-    introCropsCardTitle: '12 Vegetable Guides',
+      'Retrieves answers directly from verified agricultural PDF documents so guidance stays faithful to official manuals rather than open-web guesswork.',
+    introCropsCardTitle: '12 Covered Vegetable Guides',
+    introCropsCardHint: 'Click any vegetable to open chat with a ready prompt',
+    introCropNavAria: 'Select a vegetable crop to start chatting',
     introQuickPrompts: [
       {
-        label: 'Try: "Fertilizer for Chili"',
+        label: 'Try: "Fertilizer schedule for Chili"',
         prompt: 'What is the recommended fertilizer schedule for chili in the Jabatan Pertanian Malaysia guide?',
       },
       {
@@ -271,12 +269,13 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
         prompt: 'How do I control common pests on okra (bendi) according to the Jabatan Pertanian Malaysia guide?',
       },
       {
-        label: '"Cabbage watering schedule"',
+        label: '"Cabbage soil pH & watering"',
         prompt: 'What is the recommended watering and soil care for cabbage (kubis) in the Jabatan Pertanian Malaysia guide?',
       },
     ],
     introCta: 'Chat with AI-Man',
-    introHeroAlt: 'AI-Man agricultural assistant surrounded by Malaysian vegetable crops including chili, tomato, cucumber, cabbage, and kangkung.',
+    introFooterNote:
+      'Reference source: Jabatan Pertanian Malaysia (Pakej Teknologi Tanaman Sayur-Sayuran).',
   },
   ms: {
     skipToInput: 'Langkau ke ruangan soalan',
@@ -337,18 +336,18 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     ],
     coveredCropsLabel: 'Sayuran dalam panduan (klik untuk tanya):',
     coveredCrops: [
-      { name: 'Cili', draft: 'Berdasarkan panduan cili Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Tomato', draft: 'Berdasarkan panduan tomato Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Timun', draft: 'Berdasarkan panduan timun Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Timun Jepun Hidroponik', draft: 'Berdasarkan panduan timun Jepun hidroponik Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Bendi', draft: 'Berdasarkan panduan bendi Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Kacang Panjang', draft: 'Berdasarkan panduan kacang panjang Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Kacang Buncis', draft: 'Berdasarkan panduan kacang buncis Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Kangkung', draft: 'Berdasarkan panduan kangkung Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Kubis', draft: 'Berdasarkan panduan kubis Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Sawi', draft: 'Berdasarkan panduan sawi Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Labu Manis', draft: 'Berdasarkan panduan labu manis Jabatan Pertanian Malaysia, terangkan tentang: ' },
-      { name: 'Petola Segi', draft: 'Berdasarkan panduan petola segi Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'chili', name: 'Cili', draft: 'Berdasarkan panduan cili Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'tomato', name: 'Tomato', draft: 'Berdasarkan panduan tomato Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'cucumber', name: 'Timun', draft: 'Berdasarkan panduan timun Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'japanese_cucumber', name: 'Timun Jepun Hidroponik', draft: 'Berdasarkan panduan timun Jepun hidroponik Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'okra', name: 'Bendi', draft: 'Berdasarkan panduan bendi Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'long_bean', name: 'Kacang Panjang', draft: 'Berdasarkan panduan kacang panjang Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'french_bean', name: 'Kacang Buncis', draft: 'Berdasarkan panduan kacang buncis Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'kangkung', name: 'Kangkung', draft: 'Berdasarkan panduan kangkung Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'cabbage', name: 'Kubis', draft: 'Berdasarkan panduan kubis Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'sawi', name: 'Sawi', draft: 'Berdasarkan panduan sawi Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'pumpkin', name: 'Labu Manis', draft: 'Berdasarkan panduan labu manis Jabatan Pertanian Malaysia, terangkan tentang: ' },
+      { iconId: 'luffa', name: 'Petola Segi', draft: 'Berdasarkan panduan petola segi Jabatan Pertanian Malaysia, terangkan tentang: ' },
     ],
     topicDrafts: [
       {
@@ -413,18 +412,20 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     feedbackError: 'Tidak dapat menghantar maklum balas buat masa ini. Sila cuba lagi.',
     feedbackEmptyError: 'Sila tulis komen sebelum menghantar.',
     feedbackCloseAria: 'Tutup borang maklum balas',
-    introOverline: 'Pembantu Agronomi Dwibahasa Anda',
+    introOverline: 'Jabatan Pertanian Malaysia • Pakej Teknologi Sayur-Sayuran',
     introTitle: 'AI-Man: Agri Chatbot',
     introSubtitle:
-      'Nasihat pertanian pintar untuk penanaman sayur-sayuran di Malaysia, tersedia dalam Bahasa Melayu dan Bahasa Inggeris.',
-    introGuidesLabel: 'Jabatan Pertanian Malaysia',
+      'Pembantu agronomi dwibahasa anda untuk penanaman sayur-sayuran di Malaysia. Tanya tentang cara menanam, jadual baja NPK, pH tanah, atau kawalan perosak dalam Bahasa Melayu atau Bahasa Inggeris.',
+    introGuidesLabel: 'Panduan Rasmi Jabatan Pertanian',
     introGuidesText:
-      'Berdasarkan garis panduan rasmi Pakej Teknologi Sayur-Sayuran.',
+      'Berpandukan 16 manual rasmi Pakej Teknologi Sayur-Sayuran merangkumi penyediaan tanah, fertigasi, jadual pembajaan, dan kawalan perosak.',
     introPortalLinkLabel: 'Panduan Rasmi',
-    introAiLabel: 'Gemini File Search AI',
+    introAiLabel: 'Google Gemini + File Search RAG',
     introAiText:
-      'Carian dokumen pertanian yang disahkan. Jawapan berpandukan fakta, bukan tekaan.',
-    introCropsCardTitle: '12 Panduan Sayuran',
+      'Mencari jawapan terus daripada dokumen PDF pertanian rasmi supaya setiap panduan tepat mengikut manual dan bukan tekaan internet.',
+    introCropsCardTitle: '12 Panduan Sayur-Sayuran',
+    introCropsCardHint: 'Klik mana-mana sayuran untuk terus bertanya di ruang sembang',
+    introCropNavAria: 'Pilih tanaman sayur untuk mula bersembang',
     introQuickPrompts: [
       {
         label: 'Cuba: "Jadual baja cili"',
@@ -435,11 +436,12 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
         prompt: 'Bagaimanakah cara mengawal perosak utama pada tanaman bendi mengikut panduan Jabatan Pertanian Malaysia?',
       },
       {
-        label: '"Penjagaan air kubis"',
+        label: '"Penjagaan tanah & air kubis"',
         prompt: 'Apakah keperluan siraman dan penjagaan tanah untuk tanaman kubis dalam panduan Jabatan Pertanian Malaysia?',
       },
     ],
     introCta: 'Mula Sembang dengan AI-Man',
-    introHeroAlt: 'Pembantu pertanian AI-Man dikelilingi tanaman sayur Malaysia termasuk cili, tomato, timun, kubis, dan kangkung.',
+    introFooterNote:
+      'Sumber rujukan: Jabatan Pertanian Malaysia (Pakej Teknologi Tanaman Sayur-Sayuran).',
   },
 };

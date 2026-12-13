@@ -1,608 +1,285 @@
-export type FeaturedCropId =
+export type CropIconId =
   | 'chili'
   | 'tomato'
   | 'cucumber'
+  | 'japanese_cucumber'
   | 'okra'
+  | 'long_bean'
+  | 'french_bean'
   | 'kangkung'
-  | 'cabbage';
+  | 'cabbage'
+  | 'sawi'
+  | 'pumpkin'
+  | 'luffa';
 
-interface BotanicalPlateProps {
-  plateTag: string;
-  soilLabel: string;
-  npkLabel: string;
-  spacingLabel: string;
-}
-
-export function BotanicalPlateGraphic({
-  plateTag,
-  soilLabel,
-  npkLabel,
-  spacingLabel,
-}: BotanicalPlateProps) {
+export function AgriCrestGraphic({ size = 68 }: { size?: number }) {
   return (
     <svg
-      width="460"
-      height="268"
-      viewBox="0 0 460 268"
+      width={size}
+      height={size}
+      viewBox="0 0 68 68"
       fill="none"
-      className="botanical-plate-svg"
+      className="agri-crest-svg"
       aria-hidden="true"
       focusable="false"
     >
-      {/* Outer herbarium specimen sheet */}
+      {/* Outer botanical medallion */}
       <rect
         x="4"
         y="4"
-        width="452"
-        height="260"
-        rx="14"
-        fill="var(--bg-parchment)"
-        stroke="var(--plate-frame)"
+        width="60"
+        height="60"
+        rx="18"
+        fill="var(--bg-surface)"
+        stroke="var(--border-control)"
         strokeWidth="1.5"
       />
-
-      {/* Inner botanical monograph border */}
       <rect
-        x="14"
-        y="14"
-        width="432"
-        height="240"
-        rx="9"
-        stroke="var(--border-divider)"
-        strokeWidth="1"
-      />
-
-      {/* Corner registration marks */}
-      <path
-        d="M22 30V22H30M438 30V22H430M22 238V246H30M438 238V246H430"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-
-      {/* Top plate monograph caption */}
-      <text
-        x="34"
-        y="33"
-        fill="var(--text-secondary)"
-        fontSize="10.5"
-        fontWeight="700"
-        letterSpacing="0.04em"
-      >
-        {plateTag}
-      </text>
-
-      {/* Central botanical arch */}
-      <path
-        d="M138 214V104C138 55.4 179.2 26 230 26C280.8 26 322 55.4 322 104V214"
-        fill="var(--plate-arch-fill)"
-        stroke="var(--border-divider)"
+        x="9"
+        y="9"
+        width="50"
+        height="50"
+        rx="13"
+        fill="var(--accent-subtle)"
+        stroke="var(--accent)"
         strokeWidth="1.2"
-        strokeDasharray="4 4"
-      />
-
-      {/* Warm harvest sun halo behind upper canopy */}
-      <circle
-        cx="230"
-        cy="86"
-        r="34"
-        fill="var(--terracotta-subtle)"
-        stroke="var(--terracotta)"
-        strokeWidth="1"
         strokeOpacity="0.45"
       />
 
-      {/* Soil horizon bed at base */}
+      {/* Open agronomy manual base */}
       <path
-        d="M15 214C92 208 166 218 234 213C305 208 374 217 445 212V245C445 249.4 441.4 253 437 253H23C18.6 253 15 249.4 15 245V214Z"
-        fill="var(--soil-fill)"
-      />
-      <path
-        d="M15 214C92 208 166 218 234 213C305 208 374 217 445 212"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.5"
-      />
-
-      {/* Soil horizon granules & moisture lines */}
-      <path
-        d="M46 229H74M104 238H138M314 230H352M374 240H408M174 242H196M264 241H288"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        strokeOpacity="0.55"
-      />
-
-      {/* Fibrous root network below soil horizon */}
-      <path
-        d="M230 213V245M230 220C219 227 206 232 192 236M230 225C243 232 257 236 271 239M230 232C222 238 214 243 206 247M230 233C238 239 246 244 254 247"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-
-      {/* Main tapstem and lateral branches */}
-      <path
-        d="M230 214C230 176 229 132 230 66"
-        stroke="var(--accent)"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M230 166C208 154 188 148 167 151"
-        stroke="var(--accent)"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M230 148C254 136 276 132 297 137"
-        stroke="var(--accent)"
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M230 114C207 101 189 97 171 103"
-        stroke="var(--accent)"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-      />
-      <path
-        d="M230 104C252 91 271 88 289 95"
-        stroke="var(--accent)"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-      />
-
-      {/* Lower-left botanical leaf */}
-      <path
-        d="M226 172C198 158 164 164 148 184C171 196 203 193 226 172Z"
-        fill="var(--accent-subtle)"
+        d="M17 44.5C22.5 42.5 28.5 43.2 34 46.5C39.5 43.2 45.5 42.5 51 44.5V50C45.5 48.2 39.5 48.8 34 52C28.5 48.8 22.5 48.2 17 50V44.5Z"
+        fill="var(--bg-surface)"
         stroke="var(--accent)"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
+
+      {/* Rising central plant stem */}
       <path
-        d="M223 173C198 176 174 179 153 183"
+        d="M34 46V20"
         stroke="var(--accent)"
-        strokeWidth="1.3"
+        strokeWidth="2.2"
         strokeLinecap="round"
       />
 
-      {/* Lower-right botanical leaf */}
+      {/* Left & right veined botanical leaves */}
       <path
-        d="M234 162C263 148 298 155 314 176C290 188 258 184 234 162Z"
-        fill="var(--accent-subtle)"
+        d="M34 37C25.5 36.5 19.5 31 19 23.5C26.5 23.5 32.5 28.5 34 37Z"
+        fill="var(--bg-surface)"
         stroke="var(--accent)"
-        strokeWidth="1.8"
+        strokeWidth="1.85"
         strokeLinejoin="round"
       />
       <path
-        d="M237 163C264 166 287 170 308 175"
+        d="M34 33C42.5 32.5 48.5 27 49 19.5C41.5 19.5 35.5 24.5 34 33Z"
+        fill="var(--bg-surface)"
         stroke="var(--accent)"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-
-      {/* Mid-left canopy leaf */}
-      <path
-        d="M227 124C198 106 165 110 146 130C168 144 201 143 227 124Z"
-        fill="var(--accent-subtle)"
-        stroke="var(--accent)"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M223 124C198 125 174 127 152 130"
-        stroke="var(--accent)"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-
-      {/* Mid-right canopy leaf */}
-      <path
-        d="M233 116C262 98 295 102 314 122C292 136 259 135 233 116Z"
-        fill="var(--accent-subtle)"
-        stroke="var(--accent)"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M237 116C262 117 286 119 308 122"
-        stroke="var(--accent)"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-
-      {/* Crown apex leaf pair */}
-      <path
-        d="M230 74C215 56 217 38 230 29C243 38 245 56 230 74Z"
-        fill="var(--accent-subtle)"
-        stroke="var(--accent)"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M230 69V34"
-        stroke="var(--accent)"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M228 84C208 69 186 70 173 84C189 95 211 95 228 84Z"
-        fill="var(--accent-subtle)"
-        stroke="var(--accent)"
-        strokeWidth="1.7"
-      />
-      <path
-        d="M232 84C252 69 274 70 287 84C271 95 249 95 232 84Z"
-        fill="var(--accent-subtle)"
-        stroke="var(--accent)"
-        strokeWidth="1.7"
-      />
-
-      {/* Ripening curved chili pod (left branch, terracotta harvest accent) */}
-      <path
-        d="M170 151C165 157 164 166 166 175"
-        stroke="var(--accent)"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-      />
-      <path
-        d="M161 160C165 157 170 157 173 161"
-        stroke="var(--accent)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M163 160C156 173 158 193 173 204C176 206 179 204 177 200C170 189 170 174 173 161C170 159 166 159 163 160Z"
-        fill="var(--terracotta)"
-        stroke="var(--terracotta)"
-        strokeWidth="1.2"
+        strokeWidth="1.85"
         strokeLinejoin="round"
       />
 
-      {/* Second smaller chili pod (upper-left branch) */}
-      <path
-        d="M174 103C170 109 169 114 170 119"
-        stroke="var(--accent)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M166 112C162 121 164 134 174 142C176 143 178 141 177 139C172 131 172 121 174 113C171 111 168 111 166 112Z"
-        fill="var(--terracotta)"
-      />
-
-      {/* Ripening tomato fruit cluster (right branch, terracotta harvest accent) */}
+      {/* Ripening harvest berry/fruit accent at crown */}
       <circle
-        cx="298"
-        cy="149"
-        r="12.5"
+        cx="34"
+        cy="16.5"
+        r="3.6"
         fill="var(--terracotta)"
       />
-      <path
-        d="M298 134V139M292 138L298 141L304 138M294 142L298 139L302 142"
-        stroke="var(--accent)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M292 146C291 150 293 154 296 156"
-        stroke="var(--bg-parchment)"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        strokeOpacity="0.75"
-      />
-
-      {/* Secondary ripening fruit bud (upper-right) */}
-      <circle
-        cx="290"
-        cy="106"
-        r="8.5"
-        fill="var(--terracotta)"
-      />
-      <path
-        d="M286 98L290 100L294 98"
-        stroke="var(--accent)"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-
-      {/* Agronomic Callout 1: Top-right fruiting NPK ratio */}
-      <circle cx="299" cy="106" r="2.5" fill="var(--terracotta)" />
-      <path
-        d="M303 103L325 83H334"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <rect
-        x="334"
-        y="70"
-        width="102"
-        height="25"
-        rx="6"
-        fill="var(--bg-surface)"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.2"
-      />
-      <text
-        x="385"
-        y="86"
-        textAnchor="middle"
-        fill="var(--text-primary)"
-        fontSize="10.5"
-        fontWeight="700"
-      >
-        {npkLabel}
-      </text>
-
-      {/* Agronomic Callout 2: Mid-left row spacing */}
-      <circle cx="151" cy="130" r="2.5" fill="var(--accent)" />
-      <path
-        d="M147 128L128 110H118"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <rect
-        x="26"
-        y="97"
-        width="92"
-        height="25"
-        rx="6"
-        fill="var(--bg-surface)"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.2"
-      />
-      <text
-        x="72"
-        y="113"
-        textAnchor="middle"
-        fill="var(--text-primary)"
-        fontSize="10.5"
-        fontWeight="700"
-      >
-        {spacingLabel}
-      </text>
-
-      {/* Agronomic Callout 3: Soil pH badge in root zone */}
-      <circle cx="192" cy="236" r="2.5" fill="var(--plate-frame)" />
-      <path
-        d="M188 236H142"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <rect
-        x="26"
-        y="222"
-        width="116"
-        height="24"
-        rx="6"
-        fill="var(--bg-surface)"
-        stroke="var(--plate-frame)"
-        strokeWidth="1.2"
-      />
-      <text
-        x="84"
-        y="238"
-        textAnchor="middle"
-        fill="var(--text-primary)"
-        fontSize="10.5"
-        fontWeight="700"
-      >
-        {soilLabel}
-      </text>
     </svg>
   );
 }
 
-export function FeaturedCropIllustration({
+export function CropVectorIcon({
   cropId,
-  size = 34,
+  size = 26,
 }: {
-  cropId: FeaturedCropId;
+  cropId: CropIconId;
   size?: number;
 }) {
   switch (cropId) {
     case 'chili':
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 32 32"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path d="M17.5 4.5C18.5 3.2 20.2 3 21.5 3.6" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M14.5 7C16.2 5.6 18.8 5.8 20 7.5" stroke="var(--accent)" strokeWidth="1.9" strokeLinecap="round" />
           <path
-            d="M19.5 5.5C20.5 3.8 22.5 3.5 24 4.2"
-            stroke="var(--accent)"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M16.2 8.2C18 6.6 21 6.8 22.4 8.8"
-            stroke="var(--accent)"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-          />
-          <path
-            d="M16.8 8.3C12.2 12.2 9.4 19.6 12.8 25.8C13.6 27.2 15.5 27.4 16.2 26C16.8 24.7 16.3 23.1 16.5 21.3C16.9 17.6 19.5 13.8 22.1 9.2C20.5 7.7 18.4 7.5 16.8 8.3Z"
+            d="M15 7.1C10.8 10.6 8.4 17.2 11.4 22.8C12.1 24 13.8 24.2 14.4 22.9C15 21.8 14.5 20.4 14.7 18.8C15.1 15.5 17.4 12 19.8 8C18.3 6.6 16.5 6.4 15 7.1Z"
             fill="var(--terracotta-subtle)"
             stroke="var(--terracotta)"
-            strokeWidth="1.85"
+            strokeWidth="1.75"
             strokeLinejoin="round"
-          />
-          <path
-            d="M15.2 12.8C13.7 15.8 13.2 19.2 13.9 22.2"
-            stroke="var(--terracotta)"
-            strokeWidth="1.35"
-            strokeLinecap="round"
           />
         </svg>
       );
 
     case 'tomato':
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 32 32"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <circle
-            cx="16"
-            cy="18"
-            r="9.5"
-            fill="var(--terracotta-subtle)"
-            stroke="var(--terracotta)"
-            strokeWidth="1.85"
-          />
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="14" cy="15.8" r="8.2" fill="var(--terracotta-subtle)" stroke="var(--terracotta)" strokeWidth="1.75" />
           <path
-            d="M16 5.2V9.5M11.2 8.2L16 10.6L20.8 8.2M12.5 11.8L16 9.6L19.5 11.8"
+            d="M14 4.5V8.2M9.8 7.2L14 9.2L18.2 7.2M11 10.2L14 8.4L17 10.2"
             stroke="var(--accent)"
-            strokeWidth="1.9"
+            strokeWidth="1.75"
             strokeLinecap="round"
             strokeLinejoin="round"
-          />
-          <path
-            d="M11.5 15.5C10.8 18.2 11.8 21.2 14.2 22.8"
-            stroke="var(--terracotta)"
-            strokeWidth="1.4"
-            strokeLinecap="round"
           />
         </svg>
       );
 
     case 'cucumber':
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 32 32"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="M21.5 5.5C23.5 4.2 26.2 5.2 25.8 7.5C25.5 9.3 23.2 9.4 22.8 7.8"
-            stroke="var(--accent)"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-          />
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path d="M19 4.8C20.8 3.8 23 4.6 22.6 6.5" stroke="var(--accent)" strokeWidth="1.6" strokeLinecap="round" />
           <rect
-            x="18.8"
-            y="6.2"
-            width="7.6"
-            height="20.5"
-            rx="3.8"
-            transform="rotate(28 18.8 6.2)"
+            x="16.6"
+            y="5.4"
+            width="6.6"
+            height="18"
+            rx="3.3"
+            transform="rotate(28 16.6 5.4)"
             fill="var(--accent-subtle)"
             stroke="var(--accent)"
-            strokeWidth="1.85"
+            strokeWidth="1.75"
+          />
+          <path d="M17.2 9.8L10.8 20.8" stroke="var(--accent)" strokeWidth="1.2" strokeLinecap="round" strokeDasharray="2 2.2" />
+        </svg>
+      );
+
+    case 'japanese_cucumber':
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <rect
+            x="15.8"
+            y="4.2"
+            width="5.4"
+            height="19.2"
+            rx="2.7"
+            transform="rotate(22 15.8 4.2)"
+            fill="var(--accent-subtle)"
+            stroke="var(--accent)"
+            strokeWidth="1.75"
           />
           <path
-            d="M19.5 11.2L12.2 23.8"
+            d="M6.5 22.5C8.5 21.2 10.5 21.2 12.5 22.5C14.5 23.8 16.5 23.8 18.5 22.5"
             stroke="var(--accent)"
-            strokeWidth="1.3"
+            strokeWidth="1.6"
             strokeLinecap="round"
-            strokeDasharray="2 2.5"
           />
         </svg>
       );
 
     case 'okra':
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 32 32"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path d="M14 4V6.8M10.8 7H17.2" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" />
           <path
-            d="M16 4.5V7.5M12.5 7.8H19.5"
+            d="M10.6 7.2H17.4L16 21.8C15.8 23.3 14.8 24.3 14 24.3C13.2 24.3 12.2 23.3 12 21.8L10.6 7.2Z"
+            fill="var(--accent-subtle)"
             stroke="var(--accent)"
-            strokeWidth="2"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <path d="M14 7.8V22.5" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'long_bean':
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path d="M11 4.5H18" stroke="var(--accent)" strokeWidth="1.8" strokeLinecap="round" />
+          <path
+            d="M13 4.8C9.5 10.2 9.2 17.2 12.2 23.5"
+            stroke="var(--accent)"
+            strokeWidth="2.3"
             strokeLinecap="round"
           />
           <path
-            d="M12.2 8L19.8 8L18.2 24.5C18 26.2 16.9 27.4 16 27.4C15.1 27.4 14 26.2 13.8 24.5L12.2 8Z"
-            fill="var(--accent-subtle)"
+            d="M16.5 4.8C14.2 10.8 14.8 17.5 17.8 23.2"
             stroke="var(--accent)"
-            strokeWidth="1.85"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M16 8.5V25.5"
-            stroke="var(--accent)"
-            strokeWidth="1.35"
+            strokeWidth="2.3"
             strokeLinecap="round"
           />
         </svg>
       );
 
-    case 'kangkung':
+    case 'french_bean':
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 32 32"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
           <path
-            d="M16 27V15M16 21L10.5 16.5M16 19L21.5 14.5"
-            stroke="var(--accent)"
-            strokeWidth="1.85"
-            strokeLinecap="round"
-          />
-          <path
-            d="M16 5.2C12.8 9.4 10.6 13.8 11.2 17.2C13.4 16.4 14.8 15.4 16 14.2C17.2 15.4 18.6 16.4 20.8 17.2C21.4 13.8 19.2 9.4 16 5.2Z"
+            d="M18.5 5.2C11.5 7.5 7.8 15.2 10.8 22.8C15.8 20.8 20.2 13.8 18.5 5.2Z"
             fill="var(--accent-subtle)"
             stroke="var(--accent)"
-            strokeWidth="1.85"
+            strokeWidth="1.75"
             strokeLinejoin="round"
           />
+          <circle cx="14.4" cy="11.5" r="1.3" fill="var(--accent)" />
+          <circle cx="13.2" cy="15.2" r="1.3" fill="var(--accent)" />
+          <circle cx="12.6" cy="18.8" r="1.2" fill="var(--accent)" />
+        </svg>
+      );
+
+    case 'kangkung':
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path d="M14 23.8V13.5M14 19L9.2 15M14 17.2L18.8 13.2" stroke="var(--accent)" strokeWidth="1.75" strokeLinecap="round" />
           <path
-            d="M16 7.5V15"
+            d="M14 4.5C11.2 8.2 9.2 12 9.8 15C11.7 14.3 13 13.4 14 12.4C15 13.4 16.3 14.3 18.2 15C18.8 12 16.8 8.2 14 4.5Z"
+            fill="var(--accent-subtle)"
             stroke="var(--accent)"
-            strokeWidth="1.3"
-            strokeLinecap="round"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
           />
         </svg>
       );
 
     case 'cabbage':
       return (
-        <svg
-          width={size}
-          height={size}
-          viewBox="0 0 32 32"
-          fill="none"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <circle
-            cx="16"
-            cy="16.5"
-            r="10"
-            fill="var(--accent-subtle)"
-            stroke="var(--accent)"
-            strokeWidth="1.85"
-          />
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="14" cy="14.5" r="8.8" fill="var(--accent-subtle)" stroke="var(--accent)" strokeWidth="1.75" />
           <path
-            d="M9.2 13.2C12.8 12.2 16.2 14.5 16.4 19.5M22.8 13.2C19.2 12.2 15.8 14.5 15.6 19.5M11.8 22.8C13.8 20.2 18.2 20.2 20.2 22.8"
+            d="M8 11.6C11.2 10.8 14.2 12.8 14.3 17.2M20 11.6C16.8 10.8 13.8 12.8 13.7 17.2M10.3 20C12 17.8 16 17.8 17.7 20"
             stroke="var(--accent)"
-            strokeWidth="1.65"
+            strokeWidth="1.55"
             strokeLinecap="round"
           />
+        </svg>
+      );
+
+    case 'sawi':
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path
+            d="M14 23.5C11.2 19.5 8.5 14.5 9.5 9.2C10.1 6.4 12 5 14 5C16 5 17.9 6.4 18.5 9.2C19.5 14.5 16.8 19.5 14 23.5Z"
+            fill="var(--accent-subtle)"
+            stroke="var(--accent)"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <path d="M14 8V23.5M14 13.5L11.5 11.2M14 16L16.5 13.8" stroke="var(--accent)" strokeWidth="1.45" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'pumpkin':
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path d="M14 9V5.5C14 4.7 14.8 4.2 15.8 4.6" stroke="var(--accent)" strokeWidth="1.85" strokeLinecap="round" />
+          <ellipse cx="14" cy="16" rx="9" ry="7" fill="var(--terracotta-subtle)" stroke="var(--terracotta)" strokeWidth="1.75" />
+          <ellipse cx="14" cy="16" rx="4.2" ry="7" stroke="var(--terracotta)" strokeWidth="1.4" />
+        </svg>
+      );
+
+    case 'luffa':
+      return (
+        <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+          <path
+            d="M17.5 4.8L20.6 6.6L11.5 23.2L8.4 21.4L17.5 4.8Z"
+            fill="var(--accent-subtle)"
+            stroke="var(--accent)"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+          <path d="M19 5.7L10 22.3" stroke="var(--accent)" strokeWidth="1.3" strokeLinecap="round" />
         </svg>
       );
   }

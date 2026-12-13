@@ -33,7 +33,9 @@ import {
 } from './components/Icons';
 import { MessageContent } from './components/MessageContent';
 import {
+  AgriCrestGraphic,
   ChatLeafIcon,
+  CropVectorIcon,
   FieldManualIcon,
   RagLoupeIcon,
 } from './components/IntroGraphics';
@@ -471,6 +473,14 @@ export function App() {
           </div>
 
           <div className="topbar-right">
+            <div className="intro-status-pill" role="status" aria-live="polite">
+              <span
+                className={`status-indicator status-${serverStatus}`}
+                aria-hidden="true"
+              />
+              <span className="intro-status-text">{statusLabel}</span>
+            </div>
+
             <button
               type="button"
               className="lang-switch-btn"
@@ -479,6 +489,7 @@ export function App() {
             >
               {t.switchLangLabel}
             </button>
+
             <button
               type="button"
               className="icon-btn"
@@ -490,6 +501,7 @@ export function App() {
             >
               {theme === 'light' ? <MoonIcon size={17} /> : <SunIcon size={17} />}
             </button>
+
             <a
               href="https://www.doa.gov.my/index.php/pages/view/972?mid=48"
               target="_blank"
@@ -501,62 +513,70 @@ export function App() {
           </div>
         </header>
 
-        <main className="intro-main">
-          <div className="intro-hero-stack">
+        <main id="intro-main" className="intro-main">
+          <section className="intro-hero">
+            <div className="intro-crest-wrap">
+              <AgriCrestGraphic size={68} />
+            </div>
             <p className="intro-overline">{t.introOverline}</p>
             <h1 className="intro-heading">{t.introTitle}</h1>
             <p className="intro-subtitle">{t.introSubtitle}</p>
+          </section>
 
-            <div className="intro-visual-wrap">
-              <img
-                src="/hero-agriman.jpg"
-                alt={t.introHeroAlt}
-                width={520}
-                height={320}
-                fetchPriority="high"
-                className="intro-hero-img"
-              />
-            </div>
-          </div>
-
-          <section className="intro-cards-grid" aria-label="AI-Man overview">
-            <article className="intro-feature-card">
-              <span className="intro-card-icon" aria-hidden="true">
+          <section className="intro-pillars" aria-label="AI and guide architecture">
+            <article className="intro-pillar-card">
+              <span className="intro-pillar-icon" aria-hidden="true">
                 <RagLoupeIcon size={24} />
               </span>
-              <h2 className="intro-card-title">{t.introAiLabel}</h2>
-              <p className="intro-card-text">{t.introAiText}</p>
-            </article>
-
-            <article className="intro-feature-card">
-              <span className="intro-card-icon" aria-hidden="true">
-                <FieldManualIcon size={24} />
-              </span>
-              <h2 className="intro-card-title">{t.introGuidesLabel}</h2>
-              <p className="intro-card-text">{t.introGuidesText}</p>
-            </article>
-
-            <article className="intro-feature-card intro-crops-card">
-              <span className="intro-card-icon" aria-hidden="true">
-                <LeafMarkIcon size={24} />
-              </span>
-              <h2 className="intro-card-title">{t.introCropsCardTitle}</h2>
-              <div className="intro-crops-pills">
-                {t.coveredCrops.map((crop) => (
-                  <button
-                    key={crop.name}
-                    type="button"
-                    className="intro-crop-pill"
-                    onClick={() => {
-                      setShowIntro(false);
-                      handlePrefillDraft(crop.draft);
-                    }}
-                  >
-                    {crop.name}
-                  </button>
-                ))}
+              <div className="intro-pillar-copy">
+                <h2 className="intro-pillar-title">{t.introAiLabel}</h2>
+                <p className="intro-pillar-text">{t.introAiText}</p>
               </div>
             </article>
+
+            <article className="intro-pillar-card">
+              <span className="intro-pillar-icon" aria-hidden="true">
+                <FieldManualIcon size={24} />
+              </span>
+              <div className="intro-pillar-copy">
+                <h2 className="intro-pillar-title">{t.introGuidesLabel}</h2>
+                <p className="intro-pillar-text">{t.introGuidesText}</p>
+              </div>
+            </article>
+          </section>
+
+          <section
+            className="intro-herbarium"
+            aria-labelledby="intro-herbarium-heading"
+          >
+            <div className="intro-herbarium-head">
+              <h2 id="intro-herbarium-heading" className="intro-herbarium-title">
+                {t.introCropsCardTitle}
+              </h2>
+              <p className="intro-herbarium-hint">{t.introCropsCardHint}</p>
+            </div>
+
+            <nav
+              aria-label={t.introCropNavAria}
+              className="intro-crops-grid"
+            >
+              {t.coveredCrops.map((crop) => (
+                <button
+                  key={crop.name}
+                  type="button"
+                  className="intro-crop-tile"
+                  onClick={() => {
+                    setShowIntro(false);
+                    handlePrefillDraft(crop.draft);
+                  }}
+                >
+                  <span className="intro-crop-icon-box" aria-hidden="true">
+                    <CropVectorIcon cropId={crop.iconId} size={24} />
+                  </span>
+                  <span className="intro-crop-name">{crop.name}</span>
+                </button>
+              ))}
+            </nav>
           </section>
 
           <div className="intro-cta-block">
@@ -569,7 +589,7 @@ export function App() {
                 requestAnimationFrame(() => inputRef.current?.focus());
               }}
             >
-              <ChatLeafIcon size={19} />
+              <ChatLeafIcon size={20} />
               <span>{t.introCta}</span>
             </button>
 
@@ -590,6 +610,10 @@ export function App() {
             </div>
           </div>
         </main>
+
+        <footer className="intro-footer">
+          <p className="intro-footer-note">{t.introFooterNote}</p>
+        </footer>
       </div>
     );
   }
@@ -885,7 +909,8 @@ export function App() {
                       className="crop-chip"
                       onClick={() => handlePrefillDraft(crop.draft)}
                     >
-                      {crop.name}
+                      <CropVectorIcon cropId={crop.iconId} size={18} />
+                      <span>{crop.name}</span>
                     </button>
                   ))}
                 </div>

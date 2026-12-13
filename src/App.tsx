@@ -61,10 +61,20 @@ export function App() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [serverStatus, setServerStatus] = useState<ServerStatus>('checking');
 
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [fbName, setFbName] = useState('');
+  const [fbEmail, setFbEmail] = useState('');
+  const [fbCategory, setFbCategory] = useState('');
+  const [fbMessage, setFbMessage] = useState('');
+  const [fbStatus, setFbStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [fbError, setFbError] = useState<string | null>(null);
+
   const scrollRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const feedbackBtnRef = useRef<HTMLButtonElement>(null);
+  const feedbackCloseRef = useRef<HTMLButtonElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const stickToBottom = useRef(true);
 
@@ -118,6 +128,21 @@ export function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileDrawerOpen]);
+
+  useEffect(() => {
+    if (!feedbackOpen) return;
+    feedbackCloseRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setFeedbackOpen(false);
+        feedbackBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [feedbackOpen]);
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -359,6 +384,47 @@ export function App() {
     }
   }
 
+  function handleOpenFeedback() {
+    setFbCategory(t.feedbackCategories[0]);
+    setFbStatus('idle');
+    setFbError(null);
+    setFeedbackOpen(true);
+    closeDrawerIfMobile();
+  }
+
+  async function handleSubmitFeedback(e: React.FormEvent) {
+    e.preventDefault();
+    if (!fbMessage.trim()) {
+      setFbError(t.feedbackEmptyError);
+      return;
+    }
+    setFbError(null);
+    setFbStatus('sending');
+
+    try {
+      const body = new URLSearchParams({
+        'form-name': 'feedback',
+        name: fbName.trim(),
+        email: fbEmail.trim(),
+        category: fbCategory || t.feedbackCategories[0],
+        message: fbMessage.trim(),
+      });
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setFbStatus('sent');
+      setFbName('');
+      setFbEmail('');
+      setFbMessage('');
+    } catch {
+      setFbStatus('error');
+      setFbError(t.feedbackError);
+    }
+  }
+
   function handleStop() {
     abortRef.current?.abort();
   }
@@ -514,6 +580,15 @@ export function App() {
             />
             <span className="status-text">{statusLabel}</span>
           </div>
+
+          <button
+            ref={feedbackBtnRef}
+            type="button"
+            className="theme-toggle-btn"
+            onClick={handleOpenFeedback}
+          >
+            <span>{t.feedbackBtn}</span>
+          </button>
 
           <button
             type="button"
@@ -850,6 +925,132 @@ export function App() {
           </div>
         </footer>
       </div>
+
+      {feedbackOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setFeedbackOpen(false);
+              feedbackBtnRef.current?.focus();
+            }
+          }}
+        >
+          <div
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feedback-dialog-title"
+          >
+            <div className="modal-header">
+              <div>
+                <h2 id="feedback-dialog-title" className="modal-title">
+                  {t.feedbackTitle}
+                </h2>
+                <p className="modal-subtitle">{t.feedbackSubtitle}</p>
+              </div>
+              <button
+                ref={feedbackCloseRef}
+                type="button"
+                className="icon-btn"
+                onClick={() => {
+                  setFeedbackOpen(false);
+                  feedbackBtnRef.current?.focus();
+                }}
+                aria-label={t.feedbackCloseAria}
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+
+            {fbStatus === 'sent' ? (
+              <div className="feedback-success" role="status">
+                <p>{t.feedbackSuccess}</p>
+                <button
+                  type="button"
+                  className="new-chat-btn"
+                  onClick={() => {
+                    setFeedbackOpen(false);
+                    feedbackBtnRef.current?.focus();
+                  }}
+                >
+                  {t.feedbackCloseAria}
+                </button>
+              </div>
+            ) : (
+              <form className="feedback-form" onSubmit={(e) => void handleSubmitFeedback(e)} noValidate>
+                <div className="form-field">
+                  <label htmlFor="fb-category">{t.feedbackCategoryLabel}</label>
+                  <select
+                    id="fb-category"
+                    value={fbCategory}
+                    onChange={(e) => setFbCategory(e.target.value)}
+                  >
+                    {t.feedbackCategories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="form-row-two">
+                  <div className="form-field">
+                    <label htmlFor="fb-name">{t.feedbackNameLabel}</label>
+                    <input
+                      id="fb-name"
+                      type="text"
+                      value={fbName}
+                      onChange={(e) => setFbName(e.target.value)}
+                      placeholder={t.feedbackNamePlaceholder}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="fb-email">{t.feedbackEmailLabel}</label>
+                    <input
+                      id="fb-email"
+                      type="email"
+                      value={fbEmail}
+                      onChange={(e) => setFbEmail(e.target.value)}
+                      placeholder={t.feedbackEmailPlaceholder}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-field">
+                  <label htmlFor="fb-message">{t.feedbackMessageLabel}</label>
+                  <textarea
+                    id="fb-message"
+                    rows={4}
+                    value={fbMessage}
+                    onChange={(e) => {
+                      setFbMessage(e.target.value);
+                      if (fbError) setFbError(null);
+                    }}
+                    placeholder={t.feedbackMessagePlaceholder}
+                    aria-invalid={fbError ? 'true' : undefined}
+                  />
+                </div>
+
+                {fbError && (
+                  <p className="feedback-error" role="alert">
+                    {fbError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className="new-chat-btn"
+                  disabled={fbStatus === 'sending'}
+                >
+                  {fbStatus === 'sending' ? t.feedbackSending : t.feedbackSubmit}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

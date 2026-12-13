@@ -71,6 +71,23 @@ export interface UiCopy {
   stopAria: string;
   emptyValidation: string;
   disclaimer: string;
+  feedbackBtn: string;
+  feedbackTitle: string;
+  feedbackSubtitle: string;
+  feedbackNameLabel: string;
+  feedbackNamePlaceholder: string;
+  feedbackEmailLabel: string;
+  feedbackEmailPlaceholder: string;
+  feedbackCategoryLabel: string;
+  feedbackCategories: string[];
+  feedbackMessageLabel: string;
+  feedbackMessagePlaceholder: string;
+  feedbackSubmit: string;
+  feedbackSending: string;
+  feedbackSuccess: string;
+  feedbackError: string;
+  feedbackEmptyError: string;
+  feedbackCloseAria: string;
 }
 
 export const UI_COPY: Record<LangMode, UiCopy> = {
@@ -190,6 +207,23 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
       'Enter a question about your crop, or pick a starter card above.',
     disclaimer:
       'Grounded on Jabatan Pertanian Malaysia vegetable guides. Verify chemical doses on product labels before spraying.',
+    feedbackBtn: 'Send feedback',
+    feedbackTitle: 'Send feedback',
+    feedbackSubtitle: 'Share a comment, report an issue, or request a new crop guide.',
+    feedbackNameLabel: 'Name (optional)',
+    feedbackNamePlaceholder: 'Your name',
+    feedbackEmailLabel: 'Email (optional)',
+    feedbackEmailPlaceholder: 'you@example.com',
+    feedbackCategoryLabel: 'Topic',
+    feedbackCategories: ['Suggestion', 'Missing crop guide', 'Bug / Issue', 'General comment'],
+    feedbackMessageLabel: 'Comment',
+    feedbackMessagePlaceholder: 'Write your feedback or suggestion here...',
+    feedbackSubmit: 'Submit feedback',
+    feedbackSending: 'Sending...',
+    feedbackSuccess: 'Thank you! Your feedback has been sent.',
+    feedbackError: 'Could not send feedback right now. Please try again.',
+    feedbackEmptyError: 'Please enter a comment before submitting.',
+    feedbackCloseAria: 'Close feedback form',
   },
   ms: {
     skipToInput: 'Langkau ke ruangan soalan',
@@ -307,5 +341,22 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
       'Masukkan soalan tentang tanaman anda, atau pilih salah satu kad permulaan di atas.',
     disclaimer:
       'Berdasarkan panduan sayur-sayuran Jabatan Pertanian Malaysia. Semak label produk sebelum menyembur.',
+    feedbackBtn: 'Hantar maklum balas',
+    feedbackTitle: 'Hantar maklum balas',
+    feedbackSubtitle: 'Kongsi komen, laporkan masalah, atau cadangkan panduan tanaman baharu.',
+    feedbackNameLabel: 'Nama (pilihan)',
+    feedbackNamePlaceholder: 'Nama anda',
+    feedbackEmailLabel: 'E-mel (pilihan)',
+    feedbackEmailPlaceholder: 'anda@contoh.com',
+    feedbackCategoryLabel: 'Topik',
+    feedbackCategories: ['Cadangan', 'Panduan tanaman tiada', 'Masalah / Pepijat', 'Komen umum'],
+    feedbackMessageLabel: 'Komen',
+    feedbackMessagePlaceholder: 'Tulis maklum balas atau cadangan anda di sini...',
+    feedbackSubmit: 'Hantar maklum balas',
+    feedbackSending: 'Menghantar...',
+    feedbackSuccess: 'Terima kasih! Maklum balas anda telah dihantar.',
+    feedbackError: 'Tidak dapat menghantar maklum balas buat masa ini. Sila cuba lagi.',
+    feedbackEmptyError: 'Sila tulis komen sebelum menghantar.',
+    feedbackCloseAria: 'Tutup borang maklum balas',
   },
 };

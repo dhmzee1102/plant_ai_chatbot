@@ -1277,8 +1277,8 @@ button {
 }
 
 .intro-topbar {
-  min-height: 58px;
-  padding: 8px 20px;
+  min-height: 60px;
+  padding: 10px 24px;
   border-bottom: 1px solid var(--border-divider);
   display: flex;
   align-items: center;
@@ -1292,96 +1292,189 @@ button {
   gap: 10px;
 }
 
-.intro-main {
-  flex: 1;
-  display: flex;
+.intro-guides-link {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px calc(56px + env(safe-area-inset-bottom));
 }
 
-.intro-card {
+.intro-guides-link:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--accent);
+}
+
+.intro-main {
+  flex: 1;
   width: 100%;
-  max-width: 640px;
-  border-radius: 18px;
-  border: 1.5px solid var(--border-control);
-  background: var(--bg-surface);
-  box-shadow: var(--composer-shadow);
-  padding: clamp(22px, 4vw, 34px);
+  max-width: 1060px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
+  align-items: center;
+  padding: 28px 20px calc(68px + env(safe-area-inset-bottom));
+}
+
+.intro-hero-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.intro-overline {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
 }
 
 .intro-heading {
   font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
-  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.9rem, 4.2vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
+  margin-bottom: 10px;
 }
 
 .intro-subtitle {
-  font-size: clamp(0.96rem, 1.4vw, 1.04rem);
+  max-width: 58ch;
+  font-size: clamp(0.96rem, 1.45vw, 1.08rem);
   color: var(--text-secondary);
   line-height: 1.55;
+  margin-bottom: 20px;
 }
 
-.intro-details {
+.intro-visual-wrap {
+  width: 100%;
+  max-width: 520px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-control);
+  box-shadow: var(--composer-shadow);
+  background: #0e1511;
+}
+
+.intro-hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 520 / 320;
+  object-fit: cover;
+}
+
+.intro-cards-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.intro-feature-card {
+  padding: 20px 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-control);
+  background: var(--bg-surface);
+  box-shadow: var(--composer-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.intro-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border: 1px solid var(--border-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.intro-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.intro-card-text {
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.intro-crops-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
   margin-top: 4px;
 }
 
-@media (max-width: 639px) {
-  .intro-details {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.intro-detail-box {
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--border-divider);
+.intro-crop-pill {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-control);
   background: var(--bg-canvas);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.intro-detail-label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.intro-detail-text {
-  font-size: 0.88rem;
   color: var(--text-primary);
-  line-height: 1.52;
-}
-
-.intro-actions {
-  width: 100%;
-  margin-top: 6px;
-}
-
-.intro-cta-btn {
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 20px;
-  border-radius: 12px;
-  background: var(--accent);
-  color: var(--accent-on);
-  font-size: 0.98rem;
+  font-size: 0.78rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.intro-crop-pill:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--accent);
+}
+
+.intro-crop-pill:active {
+  transform: translateY(1px);
+}
+
+.intro-cta-block {
+  margin-top: 24px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.intro-cta-btn {
+  min-height: 50px;
+  padding: 12px 28px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: var(--composer-shadow);
 }
 
 .intro-cta-btn:hover:not(:disabled) {
@@ -1390,4 +1483,59 @@ button {
 
 .intro-cta-btn:active:not(:disabled) {
   transform: translateY(1px);
+}
+
+.intro-quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.intro-quick-pill {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-quick-pill:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.intro-quick-pill:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 900px) {
+  .intro-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .intro-topbar {
+    padding: 8px 14px;
+  }
+
+  .intro-guides-link {
+    display: none;
+  }
+
+  .intro-main {
+    padding: 20px 14px calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .intro-cta-btn {
+    width: 100%;
+  }
 }

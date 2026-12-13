@@ -1,3 +1,5 @@
+import type { FeaturedCropId } from './components/IntroGraphics';
+
 export type LangMode = 'en' | 'ms';
 
 export interface StarterPrompt {
@@ -17,8 +19,16 @@ export interface CoveredCrop {
   draft: string;
 }
 
+export interface IntroFeaturedCrop {
+  id: FeaturedCropId;
+  name: string;
+  cue: string;
+  draft: string;
+}
+
 export interface UiCopy {
   skipToInput: string;
+  skipToIntroCta: string;
   brandSubtitle: string;
   sourceBadge: string;
   newChat: string;
@@ -40,6 +50,7 @@ export interface UiCopy {
   statusOffline: string;
   darkTheme: string;
   lightTheme: string;
+  aboutAiManBtn: string;
   welcomeHeading: string;
   welcomeLead: string;
   featuredStarter: StarterPrompt;
@@ -88,18 +99,24 @@ export interface UiCopy {
   feedbackError: string;
   feedbackEmptyError: string;
   feedbackCloseAria: string;
+  introOverline: string;
   introTitle: string;
   introSubtitle: string;
-  introAiLabel: string;
-  introAiText: string;
   introGuidesLabel: string;
   introGuidesText: string;
+  introPortalLinkLabel: string;
+  introAiLabel: string;
+  introAiText: string;
+  introCropsCardTitle: string;
+  introQuickPrompts: { label: string; prompt: string }[];
   introCta: string;
+  introHeroAlt: string;
 }
 
 export const UI_COPY: Record<LangMode, UiCopy> = {
   en: {
     skipToInput: 'Skip to message input',
+    skipToIntroCta: 'Skip to chat button',
     brandSubtitle: 'Vegetable Guides',
     sourceBadge: 'Jabatan Pertanian Malaysia • Vegetable Guides',
     newChat: 'New chat',
@@ -122,6 +139,7 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     statusOffline: 'Offline basic guide',
     darkTheme: 'Dark theme',
     lightTheme: 'Light theme',
+    aboutAiManBtn: 'About AI-Man',
     welcomeHeading: 'What is happening with your crop today?',
     welcomeLead:
       'Get planting, fertilizer, and pest answers grounded strictly on official Jabatan Pertanian Malaysia Pakej Teknologi Sayur-Sayuran guides.',
@@ -231,19 +249,38 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     feedbackError: 'Could not send feedback right now. Please try again.',
     feedbackEmptyError: 'Please enter a comment before submitting.',
     feedbackCloseAria: 'Close feedback form',
+    introOverline: 'Your Bilingual Agronomy Assistant',
     introTitle: 'AI-Man: Agri Chatbot',
     introSubtitle:
-      'Your bilingual agronomy assistant for Malaysian vegetable farming and home growing, in English and Bahasa Melayu.',
-    introAiLabel: 'AI Engine',
-    introAiText:
-      'Powered by Google Gemini with File Search retrieval so answers stay grounded on verified agricultural documents rather than guesswork.',
-    introGuidesLabel: 'Official Guides Used',
+      'Smart agricultural advice for Malaysian vegetable farming and home growing, available in English and Bahasa Melayu.',
+    introGuidesLabel: 'Jabatan Pertanian Malaysia',
     introGuidesText:
-      'Jabatan Pertanian Malaysia Pakej Teknologi Sayur-Sayuran guides covering 12 vegetables: Chili, Tomato, Cucumber, Hydroponic Japanese Cucumber, Okra (Bendi), Long Bean, French Bean, Kangkung, Cabbage, Mustard (Sawi), Pumpkin, and Angled Luffa.',
+      'Based on official Pakej Teknologi Sayur-Sayuran guidelines.',
+    introPortalLinkLabel: 'Official Guides',
+    introAiLabel: 'Gemini File Search AI',
+    introAiText:
+      'Verified agricultural file-search retrieval. Grounded data, no guesswork.',
+    introCropsCardTitle: '12 Vegetable Guides',
+    introQuickPrompts: [
+      {
+        label: 'Try: "Fertilizer for Chili"',
+        prompt: 'What is the recommended fertilizer schedule for chili in the Jabatan Pertanian Malaysia guide?',
+      },
+      {
+        label: '"Okra pest control"',
+        prompt: 'How do I control common pests on okra (bendi) according to the Jabatan Pertanian Malaysia guide?',
+      },
+      {
+        label: '"Cabbage watering schedule"',
+        prompt: 'What is the recommended watering and soil care for cabbage (kubis) in the Jabatan Pertanian Malaysia guide?',
+      },
+    ],
     introCta: 'Chat with AI-Man',
+    introHeroAlt: 'AI-Man agricultural assistant surrounded by Malaysian vegetable crops including chili, tomato, cucumber, cabbage, and kangkung.',
   },
   ms: {
     skipToInput: 'Langkau ke ruangan soalan',
+    skipToIntroCta: 'Langkau ke butang mula sembang',
     brandSubtitle: 'Panduan Sayur-Sayuran',
     sourceBadge: 'Jabatan Pertanian Malaysia • Panduan Sayur-Sayuran',
     newChat: 'Sembang baharu',
@@ -266,6 +303,7 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     statusOffline: 'Panduan asas luar talian',
     darkTheme: 'Tema gelap',
     lightTheme: 'Tema cerah',
+    aboutAiManBtn: 'Tentang AI-Man',
     welcomeHeading: 'Apakah keadaan tanaman sayur anda hari ini?',
     welcomeLead:
       'Dapatkan panduan penanaman, jadual pembajaan, dan kawalan perosak berdasarkan dokumen rasmi Pakej Teknologi Sayur-Sayuran Jabatan Pertanian Malaysia.',
@@ -375,15 +413,33 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     feedbackError: 'Tidak dapat menghantar maklum balas buat masa ini. Sila cuba lagi.',
     feedbackEmptyError: 'Sila tulis komen sebelum menghantar.',
     feedbackCloseAria: 'Tutup borang maklum balas',
+    introOverline: 'Pembantu Agronomi Dwibahasa Anda',
     introTitle: 'AI-Man: Agri Chatbot',
     introSubtitle:
-      'Pembantu agronomi dwibahasa anda untuk penanaman sayur-sayuran di Malaysia, tersedia dalam Bahasa Melayu dan Bahasa Inggeris.',
-    introAiLabel: 'Enjin AI',
-    introAiText:
-      'Dikuasakan oleh Google Gemini dengan carian dokumen (File Search) supaya jawapan kekal berpandukan dokumen pertanian rasmi dan bukan tekaan.',
-    introGuidesLabel: 'Panduan Rasmi Digunakan',
+      'Nasihat pertanian pintar untuk penanaman sayur-sayuran di Malaysia, tersedia dalam Bahasa Melayu dan Bahasa Inggeris.',
+    introGuidesLabel: 'Jabatan Pertanian Malaysia',
     introGuidesText:
-      'Panduan Pakej Teknologi Sayur-Sayuran Jabatan Pertanian Malaysia merangkumi 12 jenis sayuran: Cili, Tomato, Timun, Timun Jepun Hidroponik, Bendi, Kacang Panjang, Kacang Buncis, Kangkung, Kubis, Sawi, Labu Manis, dan Petola Segi.',
+      'Berdasarkan garis panduan rasmi Pakej Teknologi Sayur-Sayuran.',
+    introPortalLinkLabel: 'Panduan Rasmi',
+    introAiLabel: 'Gemini File Search AI',
+    introAiText:
+      'Carian dokumen pertanian yang disahkan. Jawapan berpandukan fakta, bukan tekaan.',
+    introCropsCardTitle: '12 Panduan Sayuran',
+    introQuickPrompts: [
+      {
+        label: 'Cuba: "Jadual baja cili"',
+        prompt: 'Apakah jadual pembajaan yang disyorkan untuk tanaman cili dalam panduan Jabatan Pertanian Malaysia?',
+      },
+      {
+        label: '"Kawalan perosak bendi"',
+        prompt: 'Bagaimanakah cara mengawal perosak utama pada tanaman bendi mengikut panduan Jabatan Pertanian Malaysia?',
+      },
+      {
+        label: '"Penjagaan air kubis"',
+        prompt: 'Apakah keperluan siraman dan penjagaan tanah untuk tanaman kubis dalam panduan Jabatan Pertanian Malaysia?',
+      },
+    ],
     introCta: 'Mula Sembang dengan AI-Man',
+    introHeroAlt: 'Pembantu pertanian AI-Man dikelilingi tanaman sayur Malaysia termasuk cili, tomato, timun, kubis, dan kangkung.',
   },
 };

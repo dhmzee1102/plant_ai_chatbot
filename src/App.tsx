@@ -32,6 +32,11 @@ import {
   TrashIcon,
 } from './components/Icons';
 import { MessageContent } from './components/MessageContent';
+import {
+  ChatLeafIcon,
+  FieldManualIcon,
+  RagLoupeIcon,
+} from './components/IntroGraphics';
 import './App.css';
 
 const SLOW_HINT_MS = 6000;
@@ -453,6 +458,10 @@ export function App() {
   if (showIntro) {
     return (
       <div className="intro-shell">
+        <a href="#intro-cta" className="skip-link">
+          {t.skipToIntroCta}
+        </a>
+
         <header className="intro-topbar">
           <div className="intro-brand">
             <span className="brand-mark">
@@ -481,40 +490,103 @@ export function App() {
             >
               {theme === 'light' ? <MoonIcon size={17} /> : <SunIcon size={17} />}
             </button>
+            <a
+              href="https://www.doa.gov.my/index.php/pages/view/972?mid=48"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="intro-guides-link"
+            >
+              <span>{t.introPortalLinkLabel}</span>
+            </a>
           </div>
         </header>
 
         <main className="intro-main">
-          <div className="intro-card">
-            <span className="welcome-emblem">
-              <LeafMarkIcon size={24} />
-            </span>
+          <div className="intro-hero-stack">
+            <p className="intro-overline">{t.introOverline}</p>
             <h1 className="intro-heading">{t.introTitle}</h1>
             <p className="intro-subtitle">{t.introSubtitle}</p>
 
-            <div className="intro-details">
-              <section className="intro-detail-box">
-                <h2 className="intro-detail-label">{t.introAiLabel}</h2>
-                <p className="intro-detail-text">{t.introAiText}</p>
-              </section>
-
-              <section className="intro-detail-box">
-                <h2 className="intro-detail-label">{t.introGuidesLabel}</h2>
-                <p className="intro-detail-text">{t.introGuidesText}</p>
-              </section>
+            <div className="intro-visual-wrap">
+              <img
+                src="/hero-agriman.jpg"
+                alt={t.introHeroAlt}
+                width={520}
+                height={320}
+                fetchPriority="high"
+                className="intro-hero-img"
+              />
             </div>
+          </div>
 
-            <div className="intro-actions">
-              <button
-                type="button"
-                className="intro-cta-btn"
-                onClick={() => {
-                  setShowIntro(false);
-                  requestAnimationFrame(() => inputRef.current?.focus());
-                }}
-              >
-                <span>{t.introCta}</span>
-              </button>
+          <section className="intro-cards-grid" aria-label="AI-Man overview">
+            <article className="intro-feature-card">
+              <span className="intro-card-icon" aria-hidden="true">
+                <RagLoupeIcon size={24} />
+              </span>
+              <h2 className="intro-card-title">{t.introAiLabel}</h2>
+              <p className="intro-card-text">{t.introAiText}</p>
+            </article>
+
+            <article className="intro-feature-card">
+              <span className="intro-card-icon" aria-hidden="true">
+                <FieldManualIcon size={24} />
+              </span>
+              <h2 className="intro-card-title">{t.introGuidesLabel}</h2>
+              <p className="intro-card-text">{t.introGuidesText}</p>
+            </article>
+
+            <article className="intro-feature-card intro-crops-card">
+              <span className="intro-card-icon" aria-hidden="true">
+                <LeafMarkIcon size={24} />
+              </span>
+              <h2 className="intro-card-title">{t.introCropsCardTitle}</h2>
+              <div className="intro-crops-pills">
+                {t.coveredCrops.map((crop) => (
+                  <button
+                    key={crop.name}
+                    type="button"
+                    className="intro-crop-pill"
+                    onClick={() => {
+                      setShowIntro(false);
+                      handlePrefillDraft(crop.draft);
+                    }}
+                  >
+                    {crop.name}
+                  </button>
+                ))}
+              </div>
+            </article>
+          </section>
+
+          <div className="intro-cta-block">
+            <button
+              id="intro-cta"
+              type="button"
+              className="intro-cta-btn"
+              onClick={() => {
+                setShowIntro(false);
+                requestAnimationFrame(() => inputRef.current?.focus());
+              }}
+            >
+              <ChatLeafIcon size={19} />
+              <span>{t.introCta}</span>
+            </button>
+
+            <div className="intro-quick-prompts">
+              {t.introQuickPrompts.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  className="intro-quick-pill"
+                  onClick={() => {
+                    setShowIntro(false);
+                    void handleSend(item.prompt);
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
           </div>
         </main>
@@ -658,6 +730,18 @@ export function App() {
             />
             <span className="status-text">{statusLabel}</span>
           </div>
+
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={() => {
+              setShowIntro(true);
+              closeDrawerIfMobile();
+            }}
+          >
+            <LeafMarkIcon size={17} />
+            <span>{t.aboutAiManBtn}</span>
+          </button>
 
           <button
             ref={feedbackBtnRef}

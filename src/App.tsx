@@ -756,18 +756,6 @@ export function App() {
           </div>
 
           <button
-            type="button"
-            className="theme-toggle-btn"
-            onClick={() => {
-              setShowIntro(true);
-              closeDrawerIfMobile();
-            }}
-          >
-            <LeafMarkIcon size={17} />
-            <span>{t.aboutAiManBtn}</span>
-          </button>
-
-          <button
             ref={feedbackBtnRef}
             type="button"
             className="theme-toggle-btn"

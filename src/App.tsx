@@ -44,6 +44,7 @@ function createSessionId(): string {
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
   const [lang, setLang] = useState<LangMode>(() => loadInitialLang());
+  const [showIntro, setShowIntro] = useState(true);
   const [sessions, setSessions] = useState<ChatSession[]>(() => loadSessions());
   // Open on a fresh welcome canvas; past threads stay one click away in the sidebar.
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
@@ -448,6 +449,78 @@ export function App() {
       : serverStatus === 'checking'
         ? t.statusChecking
         : t.statusOffline;
+
+  if (showIntro) {
+    return (
+      <div className="intro-shell">
+        <header className="intro-topbar">
+          <div className="intro-brand">
+            <span className="brand-mark">
+              <LeafMarkIcon size={19} />
+            </span>
+            <span className="brand-title">AI-Man: Agri Chatbot</span>
+          </div>
+
+          <div className="topbar-right">
+            <button
+              type="button"
+              className="lang-switch-btn"
+              onClick={() => setLang((current) => (current === 'en' ? 'ms' : 'en'))}
+              aria-label={t.switchLangAria}
+            >
+              {t.switchLangLabel}
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() =>
+                setTheme((current) => (current === 'light' ? 'dark' : 'light'))
+              }
+              aria-label={theme === 'light' ? t.darkTheme : t.lightTheme}
+              aria-pressed={theme === 'dark'}
+            >
+              {theme === 'light' ? <MoonIcon size={17} /> : <SunIcon size={17} />}
+            </button>
+          </div>
+        </header>
+
+        <main className="intro-main">
+          <div className="intro-card">
+            <span className="welcome-emblem">
+              <LeafMarkIcon size={24} />
+            </span>
+            <h1 className="intro-heading">{t.introTitle}</h1>
+            <p className="intro-subtitle">{t.introSubtitle}</p>
+
+            <div className="intro-details">
+              <section className="intro-detail-box">
+                <h2 className="intro-detail-label">{t.introAiLabel}</h2>
+                <p className="intro-detail-text">{t.introAiText}</p>
+              </section>
+
+              <section className="intro-detail-box">
+                <h2 className="intro-detail-label">{t.introGuidesLabel}</h2>
+                <p className="intro-detail-text">{t.introGuidesText}</p>
+              </section>
+            </div>
+
+            <div className="intro-actions">
+              <button
+                type="button"
+                className="intro-cta-btn"
+                onClick={() => {
+                  setShowIntro(false);
+                  requestAnimationFrame(() => inputRef.current?.focus());
+                }}
+              >
+                <span>{t.introCta}</span>
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="workspace-root">

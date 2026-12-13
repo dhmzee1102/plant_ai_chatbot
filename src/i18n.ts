@@ -88,6 +88,13 @@ export interface UiCopy {
   feedbackError: string;
   feedbackEmptyError: string;
   feedbackCloseAria: string;
+  introTitle: string;
+  introSubtitle: string;
+  introAiLabel: string;
+  introAiText: string;
+  introGuidesLabel: string;
+  introGuidesText: string;
+  introCta: string;
 }
 
 export const UI_COPY: Record<LangMode, UiCopy> = {
@@ -224,6 +231,16 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     feedbackError: 'Could not send feedback right now. Please try again.',
     feedbackEmptyError: 'Please enter a comment before submitting.',
     feedbackCloseAria: 'Close feedback form',
+    introTitle: 'AI-Man: Agri Chatbot',
+    introSubtitle:
+      'Your bilingual agronomy assistant for Malaysian vegetable farming and home growing, in English and Bahasa Melayu.',
+    introAiLabel: 'AI Engine',
+    introAiText:
+      'Powered by Google Gemini with File Search retrieval so answers stay grounded on verified agricultural documents rather than guesswork.',
+    introGuidesLabel: 'Official Guides Used',
+    introGuidesText:
+      'Jabatan Pertanian Malaysia Pakej Teknologi Sayur-Sayuran guides covering 12 vegetables: Chili, Tomato, Cucumber, Hydroponic Japanese Cucumber, Okra (Bendi), Long Bean, French Bean, Kangkung, Cabbage, Mustard (Sawi), Pumpkin, and Angled Luffa.',
+    introCta: 'Chat with AI-Man',
   },
   ms: {
     skipToInput: 'Langkau ke ruangan soalan',
@@ -358,5 +375,15 @@ export const UI_COPY: Record<LangMode, UiCopy> = {
     feedbackError: 'Tidak dapat menghantar maklum balas buat masa ini. Sila cuba lagi.',
     feedbackEmptyError: 'Sila tulis komen sebelum menghantar.',
     feedbackCloseAria: 'Tutup borang maklum balas',
+    introTitle: 'AI-Man: Agri Chatbot',
+    introSubtitle:
+      'Pembantu agronomi dwibahasa anda untuk penanaman sayur-sayuran di Malaysia, tersedia dalam Bahasa Melayu dan Bahasa Inggeris.',
+    introAiLabel: 'Enjin AI',
+    introAiText:
+      'Dikuasakan oleh Google Gemini dengan carian dokumen (File Search) supaya jawapan kekal berpandukan dokumen pertanian rasmi dan bukan tekaan.',
+    introGuidesLabel: 'Panduan Rasmi Digunakan',
+    introGuidesText:
+      'Panduan Pakej Teknologi Sayur-Sayuran Jabatan Pertanian Malaysia merangkumi 12 jenis sayuran: Cili, Tomato, Timun, Timun Jepun Hidroponik, Bendi, Kacang Panjang, Kacang Buncis, Kangkung, Kubis, Sawi, Labu Manis, dan Petola Segi.',
+    introCta: 'Mula Sembang dengan AI-Man',
   },
 };

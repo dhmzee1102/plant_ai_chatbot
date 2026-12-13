@@ -1267,3 +1267,127 @@ button {
   font-size: 0.94rem;
   color: var(--text-primary);
 }
+
+.intro-shell {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-canvas);
+}
+
+.intro-topbar {
+  min-height: 58px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--border-divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.intro-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.intro-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px calc(56px + env(safe-area-inset-bottom));
+}
+
+.intro-card {
+  width: 100%;
+  max-width: 640px;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-control);
+  background: var(--bg-surface);
+  box-shadow: var(--composer-shadow);
+  padding: clamp(22px, 4vw, 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.intro-heading {
+  font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.intro-subtitle {
+  font-size: clamp(0.96rem, 1.4vw, 1.04rem);
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.intro-details {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+@media (max-width: 639px) {
+  .intro-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.intro-detail-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-divider);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.intro-detail-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.intro-detail-text {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  line-height: 1.52;
+}
+
+.intro-actions {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.intro-cta-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-size: 0.98rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-cta-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.intro-cta-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}

@@ -402,19 +402,24 @@ export function App() {
     setFbStatus('sending');
 
     try {
-      const body = new URLSearchParams({
-        'form-name': 'feedback',
-        name: fbName.trim(),
-        email: fbEmail.trim(),
-        category: fbCategory || t.feedbackCategories[0],
-        message: fbMessage.trim(),
-      });
-      const res = await fetch('/', {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString(),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: '4a5a5409-32fa-423d-b485-c93ca9433e55',
+          subject: `[AI-Man Feedback] ${fbCategory || t.feedbackCategories[0]}`,
+          from_name: 'AI-Man Plant Assistant',
+          name: fbName.trim() || 'Anonymous',
+          email: fbEmail.trim() || 'noreply@cropchatbot.netlify.app',
+          category: fbCategory || t.feedbackCategories[0],
+          message: fbMessage.trim(),
+        }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as { success?: boolean };
+      if (!res.ok || !data.success) throw new Error(`HTTP ${res.status}`);
       setFbStatus('sent');
       setFbName('');
       setFbEmail('');

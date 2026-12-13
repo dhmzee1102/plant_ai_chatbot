@@ -1,4 +1,5 @@
 import type { ChatMessage } from './aiService';
+import type { LangMode } from '../i18n';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -11,6 +12,7 @@ export interface ChatSession {
 
 const SESSIONS_KEY = 'aiman_plant_sessions_v1';
 const THEME_KEY = 'aiman_plant_theme_v1';
+const LANG_KEY = 'aiman_plant_lang_v1';
 
 export function buildSessionTitle(firstPrompt: string): string {
   const cleaned = firstPrompt.replace(/\s+/g, ' ').trim();
@@ -67,6 +69,24 @@ export function loadInitialTheme(): ThemeMode {
 export function saveTheme(theme: ThemeMode): void {
   try {
     window.localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+export function loadInitialLang(): LangMode {
+  try {
+    const saved = window.localStorage.getItem(LANG_KEY);
+    if (saved === 'en' || saved === 'ms') return saved;
+  } catch {
+    // Fall back to English when storage is blocked.
+  }
+  return 'en';
+}
+
+export function saveLang(lang: LangMode): void {
+  try {
+    window.localStorage.setItem(LANG_KEY, lang);
   } catch {
     // Ignore storage failures.
   }

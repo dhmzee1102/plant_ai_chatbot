@@ -7,13 +7,16 @@ import {
 } from './services/aiService';
 import {
   buildSessionTitle,
+  loadInitialLang,
   loadInitialTheme,
   loadSessions,
+  saveLang,
   saveSessions,
   saveTheme,
   type ChatSession,
   type ThemeMode,
 } from './services/chatStorage';
+import { UI_COPY, type LangMode } from './i18n';
 import {
   CheckIcon,
   CloseIcon,
@@ -32,55 +35,7 @@ import { MessageContent } from './components/MessageContent';
 import './App.css';
 
 const SLOW_HINT_MS = 6000;
-const DESKTOP_BREAKPOINT = 1024;
-
-const FEATURED_STARTER = {
-  title: 'Diagnose yellow, curling, or wilting leaves',
-  summary:
-    'Pinpoint whether leaf stress comes from root moisture, pH lock-out, nutrient deficiency, or insects under the leaves.',
-  prompt:
-    'My plant leaves are turning yellow and curling slightly. How do I tell if it is watering, nutrient deficiency, or pests?',
-};
-
-const SECONDARY_STARTERS = [
-  {
-    title: 'Jabatan Pertanian vegetable guides',
-    summary: 'Check varieties, fertilizer schedules, EC, and pH for chili, tomato, cucumber, and more.',
-    prompt:
-      'What are the recommended fertilizer, EC, and pH guidelines for chili and tomato according to the Jabatan Pertanian Malaysia Pakej Teknologi Sayur-Sayuran guides?',
-  },
-  {
-    title: 'Treat aphids, thrips & mites',
-    summary: 'Identify leaf curl direction and safe late-afternoon spray steps.',
-    prompt:
-      'How do I identify and treat aphids, thrips, or spider mites on my crop leaves?',
-  },
-  {
-    title: 'Tanya dalam Bahasa Melayu',
-    summary: 'Jadual siraman, sukatan baja AB, dan kawalan penyakit tanaman.',
-    prompt:
-      'Daun pokok cili saya kerinting dan pucuk muda kekuningan. Apakah punca dan langkah rawatan mengikut panduan DOA?',
-  },
-];
-
-const TOPIC_DRAFTS = [
-  {
-    label: 'Leaf symptom check',
-    draft: 'My plant has yellow or spotted leaves. Plant type and where it started: ',
-  },
-  {
-    label: 'Pests & leaf curl',
-    draft: 'I see curling leaves or tiny insects on my plant. Here is what I notice: ',
-  },
-  {
-    label: 'Watering, EC & soil pH',
-    draft: 'Help me check my watering, EC, and pH routine for: ',
-  },
-  {
-    label: 'Panduan sayur-sayuran (Jabatan Pertanian)',
-    draft: 'Saya ingin semak panduan Jabatan Pertanian Malaysia (baja, jarak tanaman, atau perosak) untuk tanaman: ',
-  },
-];
+const DESKTOP_BREAKPOINT = 860;
 
 function createSessionId(): string {
   return `chat-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -88,11 +43,10 @@ function createSessionId(): string {
 
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => loadInitialTheme());
+  const [lang, setLang] = useState<LangMode>(() => loadInitialLang());
   const [sessions, setSessions] = useState<ChatSession[]>(() => loadSessions());
-  const [activeSessionId, setActiveSessionId] = useState<string | null>(() => {
-    const existing = loadSessions();
-    return existing.length > 0 ? existing[0].id : null;
-  });
+  // Open on a fresh welcome canvas; past threads stay one click away in the sidebar.
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
 
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= DESKTOP_BREAKPOINT : true
@@ -114,6 +68,7 @@ export function App() {
   const abortRef = useRef<AbortController | null>(null);
   const stickToBottom = useRef(true);
 
+  const t = UI_COPY[lang];
   const activeSession = sessions.find((s) => s.id === activeSessionId) ?? null;
   const activeMessages = activeSession?.messages ?? [];
   const isBusy = streamingId !== null;
@@ -122,6 +77,11 @@ export function App() {
     document.documentElement.dataset.theme = theme;
     saveTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    saveLang(lang);
+  }, [lang]);
 
   useEffect(() => {
     saveSessions(sessions);
@@ -144,7 +104,6 @@ export function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Allow Escape to close the mobile/tablet navigation drawer and restore focus.
   useEffect(() => {
     if (!mobileDrawerOpen) return;
     drawerCloseRef.current?.focus();
@@ -162,7 +121,7 @@ export function App() {
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
-    if (el && stickToBottom.current) {
+    if (el && stickToBottom.current && activeMessages.length > 0) {
       el.scrollTop = el.scrollHeight;
     }
   }, [activeMessages, isSlow]);
@@ -177,7 +136,9 @@ export function App() {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
+    const nextHeight = el.scrollHeight;
+    el.style.height = `${nextHeight}px`;
+    el.style.overflowY = nextHeight > 168 ? 'auto' : 'hidden';
   }
 
   function closeDrawerIfMobile() {
@@ -202,6 +163,7 @@ export function App() {
     setValidationMsg(null);
     closeDrawerIfMobile();
     requestAnimationFrame(() => {
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
       inputRef.current?.focus();
     });
   }
@@ -221,7 +183,7 @@ export function App() {
     setSessions((prev) => {
       const remaining = prev.filter((s) => s.id !== sessionId);
       if (activeSessionId === sessionId) {
-        setActiveSessionId(remaining.length > 0 ? remaining[0].id : null);
+        setActiveSessionId(null);
       }
       return remaining;
     });
@@ -337,7 +299,7 @@ export function App() {
                 ...session,
                 messages: session.messages.map((m) =>
                   m.id === botId && !m.text
-                    ? { ...m, text: 'Generation stopped before completion.' }
+                    ? { ...m, text: t.stoppedNote }
                     : m
                 ),
               }
@@ -357,9 +319,7 @@ export function App() {
     const text = (textOverride ?? input).trim();
 
     if (!text) {
-      setValidationMsg(
-        'Enter a question about your plant, or pick one of the starter prompts.'
-      );
+      setValidationMsg(t.emptyValidation);
       inputRef.current?.focus();
       return;
     }
@@ -413,15 +373,15 @@ export function App() {
   const sidebarVisible = isDesktop ? desktopSidebarOpen : mobileDrawerOpen;
   const statusLabel =
     serverStatus === 'online'
-      ? 'Jabatan Pertanian AI ready'
+      ? t.statusReady
       : serverStatus === 'checking'
-        ? 'Connecting to Jabatan Pertanian AI'
-        : 'Offline plant guide active';
+        ? t.statusChecking
+        : t.statusOffline;
 
   return (
     <div className="workspace-root">
       <a href="#chat-composer" className="skip-link">
-        Skip to message input
+        {t.skipToInput}
       </a>
 
       {!isDesktop && mobileDrawerOpen && (
@@ -450,7 +410,7 @@ export function App() {
             </span>
             <div className="brand-copy">
               <span className="brand-title">AI-Man</span>
-              <span className="brand-subtitle">Crop &amp; Plant Care</span>
+              <span className="brand-subtitle">{t.brandSubtitle}</span>
             </div>
           </div>
 
@@ -463,7 +423,7 @@ export function App() {
                 setMobileDrawerOpen(false);
                 menuTriggerRef.current?.focus();
               }}
-              aria-label="Close navigation menu"
+              aria-label={t.closeMenuAria}
             >
               <CloseIcon size={18} />
             </button>
@@ -477,7 +437,7 @@ export function App() {
             onClick={handleStartNewChat}
           >
             <PlusIcon size={17} />
-            <span>New chat</span>
+            <span>{t.newChat}</span>
           </button>
         </div>
 
@@ -487,12 +447,10 @@ export function App() {
         >
           <section className="nav-group" aria-labelledby="recent-chats-heading">
             <h2 id="recent-chats-heading" className="nav-group-heading">
-              Recent chats
+              {t.recentChatsHeading}
             </h2>
             {sessions.length === 0 ? (
-              <p className="empty-history-note">
-                No saved chats yet. Ask a plant question to keep a thread here.
-              </p>
+              <p className="empty-history-note">{t.emptyHistoryNote}</p>
             ) : (
               <ul className="session-list">
                 {sessions.map((session) => {
@@ -508,6 +466,7 @@ export function App() {
                         onClick={() => handleSelectSession(session.id)}
                         aria-current={isActive ? 'true' : undefined}
                         disabled={isBusy && !isActive}
+                        title={session.title}
                       >
                         <span className="session-title">{session.title}</span>
                       </button>
@@ -515,8 +474,8 @@ export function App() {
                         type="button"
                         className="session-delete-btn"
                         onClick={() => handleDeleteSession(session.id)}
-                        aria-label={`Delete chat: ${session.title}`}
-                        title="Delete chat"
+                        aria-label={`${t.deleteChatAriaPrefix}: ${session.title}`}
+                        title={t.deleteChatTitle}
                       >
                         <TrashIcon size={15} />
                       </button>
@@ -529,10 +488,10 @@ export function App() {
 
           <section className="nav-group" aria-labelledby="topics-heading">
             <h2 id="topics-heading" className="nav-group-heading">
-              Prefill by topic
+              {t.topicsHeading}
             </h2>
             <ul className="topic-list">
-              {TOPIC_DRAFTS.map((topic) => (
+              {t.topicDrafts.map((topic) => (
                 <li key={topic.label}>
                   <button
                     type="button"
@@ -565,7 +524,7 @@ export function App() {
             aria-pressed={theme === 'dark'}
           >
             {theme === 'light' ? <MoonIcon size={17} /> : <SunIcon size={17} />}
-            <span>{theme === 'light' ? 'Dark theme' : 'Light theme'}</span>
+            <span>{theme === 'light' ? t.darkTheme : t.lightTheme}</span>
           </button>
         </div>
       </aside>
@@ -583,32 +542,46 @@ export function App() {
               aria-label={
                 isDesktop
                   ? sidebarVisible
-                    ? 'Hide sidebar'
-                    : 'Show sidebar'
-                  : 'Open navigation menu'
+                    ? t.hideSidebarAria
+                    : t.showSidebarAria
+                  : t.openMenuAria
               }
             >
               <SidebarIcon size={18} />
               <span className="topbar-toggle-label">
-                {isDesktop ? (sidebarVisible ? 'Hide panel' : 'Chats') : 'Menu'}
+                {isDesktop ? t.sidebarToggleDesktop : t.sidebarToggleMobile}
               </span>
             </button>
 
             <div className="topbar-identity">
               <h1 className="topbar-title">AI-Man</h1>
-              <span className="topbar-scope">Jabatan Pertanian Malaysia • Sayur-Sayuran</span>
+              <span className="topbar-scope">{t.sourceBadge}</span>
             </div>
           </div>
 
           <div className="topbar-right">
             <button
               type="button"
-              className="topbar-new-btn"
-              onClick={handleStartNewChat}
+              className="lang-switch-btn"
+              onClick={() => {
+                setLang((current) => (current === 'en' ? 'ms' : 'en'));
+                setValidationMsg(null);
+              }}
+              aria-label={t.switchLangAria}
             >
-              <PlusIcon size={16} />
-              <span>New chat</span>
+              {t.switchLangLabel}
             </button>
+
+            {!sidebarVisible && (
+              <button
+                type="button"
+                className="topbar-new-btn"
+                onClick={handleStartNewChat}
+              >
+                <PlusIcon size={16} />
+                <span>{t.newChat}</span>
+              </button>
+            )}
           </div>
         </header>
 
@@ -621,34 +594,32 @@ export function App() {
           {activeMessages.length === 0 ? (
             <div className="welcome-stage">
               <div className="welcome-header">
-                <span className="welcome-emblem">
-                  <LeafMarkIcon size={26} />
-                </span>
-                <h2 className="welcome-heading">
-                  What is happening with your plant today?
-                </h2>
-                <p className="welcome-lead">
-                  Describe leaf symptoms, insect damage, or watering schedules, or
-                  look up Jabatan Pertanian Malaysia Pakej Teknologi Sayur-Sayuran
-                  guides in English or Bahasa Melayu.
-                </p>
+                <div className="welcome-title-row">
+                  <span className="welcome-emblem">
+                    <LeafMarkIcon size={22} />
+                  </span>
+                  <h2 className="welcome-heading">{t.welcomeHeading}</h2>
+                </div>
+                <p className="welcome-lead">{t.welcomeLead}</p>
               </div>
 
               <div className="starter-layout">
                 <button
                   type="button"
                   className="starter-card starter-featured"
-                  onClick={() => void handleSend(FEATURED_STARTER.prompt)}
+                  onClick={() => void handleSend(t.featuredStarter.prompt)}
                 >
-                  <span className="starter-tag">Symptom diagnosis</span>
-                  <span className="starter-title">{FEATURED_STARTER.title}</span>
+                  {t.featuredStarter.tag && (
+                    <span className="starter-tag">{t.featuredStarter.tag}</span>
+                  )}
+                  <span className="starter-title">{t.featuredStarter.title}</span>
                   <span className="starter-summary">
-                    {FEATURED_STARTER.summary}
+                    {t.featuredStarter.summary}
                   </span>
                 </button>
 
                 <div className="starter-secondary-grid">
-                  {SECONDARY_STARTERS.map((item) => (
+                  {t.secondaryStarters.map((item) => (
                     <button
                       key={item.title}
                       type="button"
@@ -661,6 +632,27 @@ export function App() {
                   ))}
                 </div>
               </div>
+
+              <section
+                className="covered-crops-section"
+                aria-labelledby="covered-crops-heading"
+              >
+                <h3 id="covered-crops-heading" className="covered-crops-heading">
+                  {t.coveredCropsLabel}
+                </h3>
+                <div className="covered-crops-list">
+                  {t.coveredCrops.map((crop) => (
+                    <button
+                      key={crop.name}
+                      type="button"
+                      className="crop-chip"
+                      onClick={() => handlePrefillDraft(crop.draft)}
+                    >
+                      {crop.name}
+                    </button>
+                  ))}
+                </div>
+              </section>
             </div>
           ) : (
             <div className="thread-column" aria-live="polite">
@@ -672,7 +664,7 @@ export function App() {
                     <article
                       key={msg.id}
                       className="turn-user"
-                      aria-label="Your message"
+                      aria-label={t.yourMessageAria}
                     >
                       <div className="user-message-card">
                         <p>{msg.text}</p>
@@ -685,7 +677,7 @@ export function App() {
                   <article
                     key={msg.id}
                     className="turn-bot"
-                    aria-label="AI-Man response"
+                    aria-label={t.botResponseAria}
                   >
                     <div className="bot-gutter">
                       <span className="bot-avatar-badge">
@@ -699,8 +691,8 @@ export function App() {
                         {msg.source && (
                           <span className="bot-source-label">
                             {msg.source === 'render'
-                              ? 'Jabatan Pertanian Malaysia + Gemini'
-                              : 'Offline Plant Guide'}
+                              ? t.replySourceLive
+                              : t.replySourceOffline}
                           </span>
                         )}
                       </div>
@@ -717,34 +709,26 @@ export function App() {
                             <span />
                             <span />
                           </span>
-                          <span className="loading-label">
-                            Searching Jabatan Pertanian guides and writing reply...
-                          </span>
+                          <span className="loading-label">{t.loadingReply}</span>
                         </div>
                       )}
 
                       {isStreaming && !msg.text && isSlow && (
                         <p className="cold-start-note" role="status">
-                          Searching across all 16 Jabatan Pertanian Malaysia
-                          Sayur-Sayuran guides. Your answer will stream in a
-                          moment.
+                          {t.slowSearchNote}
                         </p>
                       )}
 
                       {!isStreaming && msg.source === 'fallback' && (
                         <div className="offline-banner" role="status">
-                          <p>
-                            The live Jabatan Pertanian AI service could not be
-                            reached, so this answer uses the built-in offline
-                            plant guide.
-                          </p>
+                          <p>{t.offlineBannerText}</p>
                           <button
                             type="button"
                             className="offline-retry-btn"
                             onClick={() => void handleRetryBotReply(msg.id)}
                           >
                             <RefreshIcon size={15} />
-                            <span>Retry live server</span>
+                            <span>{t.retryLiveServer}</span>
                           </button>
                         </div>
                       )}
@@ -756,18 +740,18 @@ export function App() {
                             className="action-btn"
                             onClick={() => void handleCopyReply(msg.id, msg.text)}
                             aria-label={
-                              copiedId === msg.id ? 'Copied reply' : 'Copy reply'
+                              copiedId === msg.id ? t.copiedAria : t.copyAria
                             }
                           >
                             {copiedId === msg.id ? (
                               <>
                                 <CheckIcon size={15} />
-                                <span>Copied</span>
+                                <span>{t.copied}</span>
                               </>
                             ) : (
                               <>
                                 <CopyIcon size={15} />
-                                <span>Copy</span>
+                                <span>{t.copy}</span>
                               </>
                             )}
                           </button>
@@ -776,10 +760,10 @@ export function App() {
                             type="button"
                             className="action-btn"
                             onClick={() => void handleRetryBotReply(msg.id)}
-                            aria-label="Regenerate reply"
+                            aria-label={t.retryAria}
                           >
                             <RefreshIcon size={15} />
-                            <span>Retry</span>
+                            <span>{t.retry}</span>
                           </button>
                         </div>
                       )}
@@ -803,11 +787,9 @@ export function App() {
             >
               <div className="composer-top-row">
                 <label htmlFor="chat-composer" className="composer-label">
-                  Ask AI-Man about your plant or crop
+                  {t.composerLabel}
                 </label>
-                <span className="composer-shortcut">
-                  Enter to send, Shift+Enter for new line
-                </span>
+                <span className="composer-shortcut">{t.composerShortcut}</span>
               </div>
 
               <div className="composer-input-row">
@@ -822,7 +804,7 @@ export function App() {
                     autoResizeTextarea();
                   }}
                   onKeyDown={handleKeyDown}
-                  placeholder="Describe leaf color, pests, plant age (HLT), EC, or soil pH..."
+                  placeholder={t.composerPlaceholder}
                   aria-describedby={
                     validationMsg ? 'composer-validation' : 'composer-disclaimer'
                   }
@@ -834,19 +816,19 @@ export function App() {
                     type="button"
                     className="composer-submit-btn composer-stop-btn"
                     onClick={handleStop}
-                    aria-label="Stop generating reply"
+                    aria-label={t.stopAria}
                   >
                     <StopSquareIcon size={16} />
-                    <span>Stop</span>
+                    <span>{t.stop}</span>
                   </button>
                 ) : (
                   <button
                     type="submit"
                     className="composer-submit-btn"
-                    aria-label="Send question"
+                    aria-label={t.sendAria}
                   >
                     <SendArrowIcon size={18} />
-                    <span className="send-btn-text">Send</span>
+                    <span className="send-btn-text">{t.send}</span>
                   </button>
                 )}
               </div>
@@ -862,9 +844,7 @@ export function App() {
               </p>
             ) : (
               <p id="composer-disclaimer" className="composer-disclaimer">
-                AI-Man retrieves from Jabatan Pertanian Malaysia Pakej Teknologi
-                Sayur-Sayuran guides. Verify chemical doses on product labels
-                before spraying.
+                {t.disclaimer}
               </p>
             )}
           </div>

@@ -1,22 +1,67 @@
 # AI-Man: Plant & Crop Care Assistant
 
-Public agronomy and plant-care web chatbot built with React, TypeScript, and Vite, grounded on Department of Agriculture (DOA) Malaysia *Pakej Teknologi Sayur-Sayuran* and Chili Fertigation guides via Gemini File Search RAG.
+A public, bilingual (**English & Bahasa Melayu**) agronomy chatbot grounded strictly on official **Jabatan Pertanian Malaysia** (*Pakej Teknologi Sayur-Sayuran*) guides.
 
-## Features
+**Live App:** [https://cropchatbot.netlify.app/](https://cropchatbot.netlify.app/)
 
-- **Multi-Crop DOA RAG**: Retrieves crop-specific guidelines (chili, tomato, cucumber, cabbage, water spinach, long beans, pumpkin, hydroponic Japanese cucumber, angled luffa, and general plant care) in English and Bahasa Melayu.
-- **Real-Time SSE Streaming**: Streams responses word by word with cold-start wake-up handling and offline agronomy fallback.
-- **Conversational Workspace**: Collapsible thread history (`localStorage`), topic prefills, Light and Dark themes, keyboard navigation, and mobile drawer reflow.
+---
 
-## Run Locally
+## Official Knowledge Source
+
+All crop answers are retrieved via **Gemini File Search (RAG)** from the official **Jabatan Pertanian Malaysia — Pakej Teknologi Tanaman** publications:
+- **Portal:** [Jabatan Pertanian Malaysia — Pakej Teknologi Tanaman](https://www.doa.gov.my/index.php/pages/view/972?mid=48)
+
+### Covered Vegetables (*Sayur-Sayuran*)
+- **Chili** (*Cili* & Fertigation SOPs)
+- **Tomato**
+- **Cucumber** (*Timun*)
+- **Hydroponic Japanese Cucumber** (*Timun Jepun Hidroponik*)
+- **Okra** (*Bendi*)
+- **Long Bean** (*Kacang Panjang*)
+- **French Bean** (*Kacang Buncis*)
+- **Kangkung**
+- **Cabbage** (*Kubis*)
+- **Mustard Greens** (*Sawi*)
+- **Pumpkin** (*Labu Manis*)
+- **Angled Luffa** (*Petola Segi*)
+
+> **Strict Grounding:** AI-Man only answers using information from these Jabatan Pertanian Malaysia guides. If a crop or question is not covered, it will tell you honestly instead of guessing.
+
+---
+
+## Key Features
+
+- **Zero-Cold-Start Streaming**: Powered by Netlify Edge Functions (`/api/ask/stream`) streaming responses directly from Gemini `FileSearchStore`.
+- **Bilingual Interface (`EN | BM`)**: Switch the entire UI between English and Bahasa Melayu, and ask questions in either language.
+- **Covered Crop Chips**: Quick-start chips on the welcome screen let visitors immediately see supported vegetables and prefill questions.
+- **Light & Dark Themes**: Accessible, high-contrast Light and Dark modes with local `localStorage` persistence for chat history and preferences.
+
+---
+
+## Tech Stack
+
+- **Frontend**: React, TypeScript, Vite (`src/`)
+- **Edge API**: Netlify Edge Functions (`netlify/edge-functions/`) calling Gemini `v1beta` `streamGenerateContent` + `fileSearch`
+- **Backup Python Server**: Flask + Gunicorn (`server/`) for local testing or standalone Python hosting
+
+---
+
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Build for Production
+### Build for Production
 
 ```bash
 npm run build
 ```
+
+### Environment Variables (Netlify)
+
+Set these in **Netlify → Project configuration → Environment variables** (scoped to Functions & Edge Functions):
+
+- `GEMINI_API_KEY` — Your Google Gemini API key
+- `FILE_SEARCH_STORE_NAME` *(optional)* — Defaults to the pre-indexed Jabatan Pertanian `FileSearchStore`
